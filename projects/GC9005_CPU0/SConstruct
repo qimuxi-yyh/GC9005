@@ -1,0 +1,75 @@
+import os
+import sys
+import  rtconfig 
+proj_dir=os.getcwd()
+root_dir = os.path.normpath(os.path.join(proj_dir, '../..'))
+BSP_ROOT = proj_dir
+RTT_ROOT = os.path.normpath(root_dir+ '/rt-thread')
+BOARD_ROOT = os.path.normpath(root_dir+ '/board')
+DRIVERS_ROOT = os.path.normpath(root_dir+ '/drivers')
+LIBRARIES_ROOT = os.path.normpath(root_dir+ '/libraries')
+PACKAGES_ROOT = os.path.normpath(root_dir+ '/packages')
+LINKSCRIPTS_ROOT = os.path.normpath(root_dir+ '/linkscripts')
+sys.path = sys.path + [os.path.join(RTT_ROOT, 'tools')]
+print('RTT_ROOT:', RTT_ROOT)
+print('proj_dir:', proj_dir)
+print('root_dir:', root_dir)
+print('BSP_ROOT:', BSP_ROOT)
+print('sys.path:', sys.path)
+try:
+    from building import *
+except:
+    print('Cannot find RT-Thread root directory, please check RTT_ROOT')
+    print('RTT_ROOT:', RTT_ROOT)
+    sys.exit(-1)
+
+TARGET = 'rtthread.elf'
+
+#DefaultEnvironment(tools=[])
+env = Environment(tools=['mingw'],
+    AS=rtconfig.AS, ASFLAGS=rtconfig.AFLAGS,
+    CC=rtconfig.CC, CCFLAGS=rtconfig.CFLAGS,
+    AR=rtconfig.AR, ARFLAGS='-rc',
+    CXX=rtconfig.CXX, CXXFLAGS=rtconfig.CXXFLAGS,
+    LINK=rtconfig.LINK, LINKFLAGS=rtconfig.LFLAGS)
+    
+env.PrependENVPath('PATH', rtconfig.EXEC_PATH)
+
+path_value = env['ENV']['PATH']
+print('PATH: ',path_value)
+
+#env.AppendUnique(CPPDEFINES=[])
+# 导出根目录路径，供 SConscript 使用S
+Export('RTT_ROOT')
+Export('rtconfig')
+Export('BSP_ROOT')
+Export('BOARD_ROOT')
+Export('DRIVERS_ROOT')
+Export('LIBRARIES_ROOT')
+Export('PACKAGES_ROOT')
+Export('LINKSCRIPTS_ROOT')
+
+env['BSP_ROOT'] = BSP_ROOT
+env['RTT_ROOT'] = RTT_ROOT
+env['BOARD_ROOT'] = BOARD_ROOT
+env['DRIVERS_ROOT'] = DRIVERS_ROOT
+env['LIBRARIES_ROOT'] = LIBRARIES_ROOT
+env['PACKAGES_ROOT'] = PACKAGES_ROOT
+env['LINKSCRIPTS_ROOT'] = LINKSCRIPTS_ROOT
+
+# prepare building environment
+objs = PrepareBuilding(env, RTT_ROOT, has_libcpu=False)
+
+# --- 公共组件 ---
+for comp in ['board', 'drivers', 'libraries','linkscripts']:
+    comp_path = os.path.join(root_dir, comp, 'SConscript')
+    if os.path.exists(comp_path):
+        objs += SConscript(comp_path, variant_dir=os.path.join('build', comp), duplicate=0)
+        
+# 打印objs文件
+print("=== All object files in objs ===")
+#for obj in objs:
+    #print(obj)
+#print(len(objs))
+# 链接
+DoBuilding(TARGET, objs)

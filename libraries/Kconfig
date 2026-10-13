@@ -1,0 +1,64 @@
+menu "Libraries Config"
+
+config RT_USING_PART_LOG_PRINT_DISABLE
+    bool "Close a part of log print"
+    default n
+
+config RT_USING_HAL_DRIVER
+    bool "Enable BSP HAL Driver"
+    default y
+    
+config RT_USING_CSI_DRIVER
+    bool "Enable BSP CSI Driver"
+    default n
+    
+config RT_USING_LIB_TEST_SAMPLE
+    bool "Enable libraries test sample function entry"
+    default n
+
+config RT_USING_AHMIFS
+    bool "Enable libraries AHMIFS function entry"
+    default n
+
+config RT_USING_FF13
+    bool "Enable libraries FF13 function entry"
+    default n
+	
+config RT_USING_CSI_KERNEL
+    bool "Enable libraries csi kernel function entry"
+    default n
+	
+config RT_USING_LIB_AUTOTST
+    bool "Enable libraries autotst function entry"
+    default n
+config RT_USING_LIB_H264
+    bool "Enable libraries h264 function entry"
+    default n
+config RT_USING_LIB_FFMPEG
+    bool "Enable libraries ffmpeg function entry"
+    default n
+    
+config LIBRARIES_USING_LVGL
+    bool "Enable libraries lvgl function entry"
+    default n
+    
+config LIBRARIES_USING_CHERRYUSB
+    bool "Enable libraries CherryUSB function entry"
+    default n
+if RUN_BOOT_CPU0_CPU1 = 0 || RUN_BOOT_CPU0_CPU1 = 2
+	config RT_USING_CFG
+	    bool "Enable libraries CFG function entry"
+	    default y
+	config RT_USING_FREERTOS_H
+	    bool "Enable libraries Freertos.h function entry"
+	    default y
+endif
+source "$LIB_DIR/wlan/Kconfig"
+source "$LIB_DIR/Miracast/Kconfig"
+source "$LIB_DIR/Mongoose/Kconfig"
+source "$LIB_DIR/mdns/Kconfig"
+source "$LIB_DIR/fdk_aac/Kconfig"
+#source "$LIB_DIR/CherryUSB-latest/Kconfig"
+source "$LIB_DIR/mp3play/Kconfig"
+source "$LIB_DIR/FreeRTOS_Wrapper-latest/Kconfig"
+endmenu

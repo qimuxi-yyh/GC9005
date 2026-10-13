@@ -1,0 +1,804 @@
+menu "CANFD Config"
+config BSP_CONFIG_CANFD
+    bool "Config CANFD"
+    default n
+if BSP_CONFIG_CANFD
+
+	config BSP_CONFIG_CANFD0
+	    bool "Config CANFD0"
+	    default n
+    if BSP_CONFIG_CANFD0
+		config BSP_CONFIG_CANFD0_AUTO_BAUDRATE
+		    bool "Auto config timing by baudrate"
+		    default y
+    	if BSP_CONFIG_CANFD0_AUTO_BAUDRATE
+    		choice
+		        prompt "Baudrate slow"
+		        default BSP_CONFIG_CANFD0_BAUDRATE_SLOW_125K
+		        
+		        config BSP_CONFIG_CANFD0_BAUDRATE_SLOW_125K
+		        bool "125K"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_SLOW_250K
+		        bool "250K"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_SLOW_500K
+		        bool "500K"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_SLOW_833K
+		        bool "833K"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_SLOW_1M
+		        bool "1M"
+    		endchoice
+    		
+    		choice
+		        prompt "Baudrate fast"
+		        default BSP_CONFIG_CANFD0_BAUDRATE_FAST_500K
+		        
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_500K
+		        bool "500K"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_833K
+		        bool "833K"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_1M
+		        bool "1M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_1538K
+		        bool "1.538M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_2M
+		        bool "2M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_3077K
+		        bool "3.077M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_4M
+		        bool "4M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_5M
+		        bool "5M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_6667K
+		        bool "6.667M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_8M
+		        bool "8M"
+		        config BSP_CONFIG_CANFD0_BAUDRATE_FAST_10M
+		        bool "10M"
+    		endchoice
+    	endif
+    	if !BSP_CONFIG_CANFD0_AUTO_BAUDRATE
+			menu "Slow Bit Timings Parameters"
+				config BSP_CONFIG_CANFD0_SLOW_PRES
+					int "slow Prescaler (for Time Quantum)"
+					range 1 64
+					default 1
+				
+				config BSP_CONFIG_CANFD0_SLOW_BIT_SEG1
+					int "Time Quanta in slow Bit Segment 1 (2~65)"
+					range 2 65
+					default 2
+				
+				config BSP_CONFIG_CANFD0_SLOW_BIT_SEG2
+					int "Time Quanta in slow Bit Segment 2, CAN 2.0 bit rate(1~8)  CAN FD nominal bit rate(1~32)"
+					range 1 32
+					default 1
+				
+				config BSP_CONFIG_CANFD0_SLOW_BIT_SJW
+					int "ReSynchronization Jump Width for slow (1~16)"
+					range 1 16
+					default 1
+				
+				config BSP_CONFIG_CANFD0_SSPOFF
+					int "Secondary Sample Point OFFset, it is suggested to set tSeg_1 equal to SSPOFF"
+					range 1 16
+					default 1
+			endmenu
+			
+			menu "Fast Bit Timings Parameters"
+				config BSP_CONFIG_CANFD0_FAST_PRES
+					int "fast Prescaler (for Time Quantum)"
+					range 1 64
+					default 1
+					
+				config BSP_CONFIG_CANFD0_FAST_BIT_SEG1
+					int "Time Quanta in fast Bit Segment 1 (2~17)"
+					range 2 17
+					default 2
+				
+				config BSP_CONFIG_CANFD0_FAST_BIT_SEG2
+					int "Time Quanta in fast Bit Segment 2 (1~8)"
+					range 1 32
+					default 1
+				
+				config BSP_CONFIG_CANFD0_FAST_BIT_SJW
+					int "ReSynchronization Jump Width for fast (1~8)"
+					range 1 16
+					default 1
+			endmenu
+			
+			menu "Basic Parameters"
+				config BSP_CONFIG_CANFD0_TTCM
+			    	bool "Time Triggered Communication Mode"
+			    	default n
+				config BSP_CONFIG_CANFD0_ABOM
+			    	bool "Automatic Bus-Off Management"
+			    	default n
+				config BSP_CONFIG_CANFD0_AWUM
+			    	bool "Automatic Wake-Up Mode"
+			    	default n
+				config BSP_CONFIG_CANFD0_AUTO_RX
+			    	bool "Automatic Retransmission"
+			    	default n
+				config BSP_CONFIG_CANFD0_RF_LOCK
+			    	bool "Receive Fifo Locked Mode"
+			    	default n
+				config BSP_CONFIG_CANFD0_TF_PRI
+			    	bool "Transmit Fifo Priority"
+			    	default n
+			endmenu
+		endif
+		menu "Advanced Parameters"
+			choice
+		        prompt "Test Mode"
+		        default BSP_CONFIG_CANFD0_MODE_NORMAL
+		        
+				config BSP_CONFIG_CANFD0_MODE_NORMAL
+			    	bool "Normal"
+				config BSP_CONFIG_CANFD0_MODE_LOOPBACK_EXT
+			    	bool "Loopback External"
+				config BSP_CONFIG_CANFD0_MODE_LOOPBACK_INT
+			    	bool "Loopback Internal"
+				config BSP_CONFIG_CANFD0_MODE_SILENT
+			    	bool "Silent"
+				config BSP_CONFIG_CANFD0_MODE_LOOP_WITH_SILENT
+			    	bool "Loopback combined with Silent"
+			endchoice
+		endmenu
+		
+		menu "GPIO Settings"
+			#*******************************************************************************
+			if BSP_CONFIG_CHIP_GC9002
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_CANFD0_PIN_GROUP_PA6_PA7
+		        
+				config BSP_CONFIG_CANFD0_PIN_GROUP_PA6_PA7
+			    	bool "PA6 and PA7"
+				config BSP_CONFIG_CANFD0_PIN_GROUP_PB6_PB7
+			    	bool "PB6 and PB7"
+				config BSP_CONFIG_CANFD0_PIN_GROUP_PB18_PB19
+			    	bool "PB18 and PB19"
+			endchoice
+			
+			if BSP_CONFIG_CANFD0_PIN_GROUP_PA6_PA7
+				menu "PA6"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA6_CANFD0_TX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA6_CANFD0_TX
+				    	bool "CANFD0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA6_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA6_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA6_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA6_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA6_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA6_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA6_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA6_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PA7"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA7_CANFD0_RX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA7_CANFD0_RX
+				    	bool "CANFD0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA7_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA7_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA7_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA7_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA7_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA7_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA7_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA7_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			
+			#************************************************************
+			if BSP_CONFIG_CANFD0_PIN_GROUP_PB6_PB7
+				menu "PB6"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB6_CANFD0_TX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB6_CANFD0_TX
+				    	bool "CANFD0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB6_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB6_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB6_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB6_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB6_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB6_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB6_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB6_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PB7"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB7_CANFD0_RX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB7_CANFD0_RX
+				    	bool "CANFD0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB7_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB7_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB7_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB7_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB7_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB7_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB7_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB7_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			#************************************************************
+			if BSP_CONFIG_CANFD0_PIN_GROUP_PB18_PB19
+				menu "PB18"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB18_CANFD0_TX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB18_CANFD0_TX
+				    	bool "CANFD0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB18_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB18_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB18_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB18_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB18_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB18_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB18_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB18_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PB19"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB19_CANFD0_RX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB19_CANFD0_RX
+				    	bool "CANFD0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB19_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB19_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB19_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB19_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB19_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB19_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB19_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB19_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9002
+			#*******************************************************************************
+			if BSP_CONFIG_CHIP_GC9005
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_CANFD0_PIN_GROUP_PA0_PA1
+		        
+				config BSP_CONFIG_CANFD0_PIN_GROUP_PA0_PA1
+			    	bool "PA0 and PA1"
+				config BSP_CONFIG_CANFD0_PIN_GROUP_PB23_PB24
+			    	bool "PB23 and PB24"
+			endchoice
+			
+			if BSP_CONFIG_CANFD0_PIN_GROUP_PA0_PA1
+				menu "PA0"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA0_CANFD0_RX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA0_CANFD0_RX
+				    	bool "CANFD0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA0_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA0_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA0_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA0_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA0_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA0_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA0_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA0_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PA1"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA1_CANFD0_TX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA1_CANFD0_TX
+				    	bool "CANFD0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA1_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA1_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA1_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA1_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA1_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA1_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PA1_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PA1_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			
+			if BSP_CONFIG_CANFD0_PIN_GROUP_PB23_PB24
+				menu "PB23"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB23_CANFD0_RX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB23_CANFD0_RX
+				    	bool "CANFD0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB23_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB23_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB23_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB23_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB23_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB23_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB23_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB23_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PB24"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB24_CANFD0_TX
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB24_CANFD0_TX
+				    	bool "CANFD0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB24_OUT_LVL_NA
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB24_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB24_MODE
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB24_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB24_PP
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB24_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD0_PIN_GROUP_PB24_MAX_SPEED
+					config BSP_CONFIG_CANFD0_PIN_GROUP_PB24_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9005
+		endmenu
+	endif
+	
+	if BSP_CONFIG_CHIP_GC9005
+	config BSP_CONFIG_CANFD1
+	    bool "Config CANFD1"
+	    default n
+    if BSP_CONFIG_CANFD1
+		config BSP_CONFIG_CANFD1_AUTO_BAUDRATE
+		    bool "Auto config timing by baudrate"
+		    default y
+    	if BSP_CONFIG_CANFD1_AUTO_BAUDRATE
+    		choice
+		        prompt "Baudrate slow"
+		        default BSP_CONFIG_CANFD1_BAUDRATE_SLOW_125K
+		        
+		        config BSP_CONFIG_CANFD1_BAUDRATE_SLOW_125K
+		        bool "125K"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_SLOW_250K
+		        bool "250K"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_SLOW_500K
+		        bool "500K"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_SLOW_833K
+		        bool "833K"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_SLOW_1M
+		        bool "1M"
+    		endchoice
+    		
+    		choice
+		        prompt "Baudrate fast"
+		        default BSP_CONFIG_CANFD1_BAUDRATE_FAST_500K
+		        
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_500K
+		        bool "500K"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_833K
+		        bool "833K"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_1M
+		        bool "1M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_1538K
+		        bool "1.538M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_2M
+		        bool "2M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_3077K
+		        bool "3.077M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_4M
+		        bool "4M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_5M
+		        bool "5M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_6667K
+		        bool "6.667M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_8M
+		        bool "8M"
+		        config BSP_CONFIG_CANFD1_BAUDRATE_FAST_10M
+		        bool "10M"
+    		endchoice
+    	endif
+    	if !BSP_CONFIG_CANFD1_AUTO_BAUDRATE
+			menu "Slow Bit Timings Parameters"
+				config BSP_CONFIG_CANFD1_SLOW_PRES
+					int "slow Prescaler (for Time Quantum)"
+					range 1 64
+					default 1
+				
+				config BSP_CONFIG_CANFD1_SLOW_BIT_SEG1
+					int "Time Quanta in slow Bit Segment 1 (2~65)"
+					range 2 65
+					default 2
+				
+				config BSP_CONFIG_CANFD1_SLOW_BIT_SEG2
+					int "Time Quanta in slow Bit Segment 2, CAN 2.0 bit rate(1~8)  CAN FD nominal bit rate(1~32)"
+					range 1 32
+					default 1
+				
+				config BSP_CONFIG_CANFD1_SLOW_BIT_SJW
+					int "ReSynchronization Jump Width for slow (1~16)"
+					range 1 16
+					default 1
+				config BSP_CONFIG_CANFD1_SSPOFF
+					int "Secondary Sample Point OFFset, it is suggested to set tSeg_1 equal to SSPOFF"
+					range 1 16
+					default 1
+			endmenu
+			
+			menu "Fast Bit Timings Parameters"
+				config BSP_CONFIG_CANFD1_FAST_PRES
+					int "fast Prescaler (for Time Quantum)"
+					range 1 64
+					default 1
+					
+				config BSP_CONFIG_CANFD1_FAST_BIT_SEG1
+					int "Time Quanta in fast Bit Segment 1 (2~17)"
+					range 2 17
+					default 2
+				
+				config BSP_CONFIG_CANFD1_FAST_BIT_SEG2
+					int "Time Quanta in fast Bit Segment 2 (1~8)"
+					range 1 32
+					default 1
+				
+				config BSP_CONFIG_CANFD1_FAST_BIT_SJW
+					int "ReSynchronization Jump Width for fast (1~8)"
+					range 1 16
+					default 1
+			endmenu
+			menu "Basic Parameters"
+				config BSP_CONFIG_CANFD1_TTCM
+			    	bool "Time Triggered Communication Mode"
+			    	default n
+				config BSP_CONFIG_CANFD1_ABOM
+			    	bool "Automatic Bus-Off Management"
+			    	default n
+				config BSP_CONFIG_CANFD1_AWUM
+			    	bool "Automatic Wake-Up Mode"
+			    	default n
+				config BSP_CONFIG_CANFD1_AUTO_RX
+			    	bool "Automatic Retransmission"
+			    	default n
+				config BSP_CONFIG_CANFD1_RF_LOCK
+			    	bool "Receive Fifo Locked Mode"
+			    	default n
+				config BSP_CONFIG_CANFD1_TF_PRI
+			    	bool "Transmit Fifo Priority"
+			    	default n
+			endmenu
+		endif
+		menu "Advanced Parameters"
+			choice
+		        prompt "Test Mode"
+		        default BSP_CONFIG_CANFD1_MODE_NORMAL
+		        
+				config BSP_CONFIG_CANFD1_MODE_NORMAL
+			    	bool "Normal"
+				config BSP_CONFIG_CANFD1_MODE_LOOPBACK_EXT
+			    	bool "Loopback External"
+				config BSP_CONFIG_CANFD1_MODE_LOOPBACK_INT
+			    	bool "Loopback Internal"
+				config BSP_CONFIG_CANFD1_MODE_SILENT
+			    	bool "Silent"
+				config BSP_CONFIG_CANFD1_MODE_LOOP_WITH_SILENT
+			    	bool "Loopback combined with Silent"
+			endchoice
+		endmenu
+		menu "GPIO Settings"
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_CANFD1_PIN_GROUP_PA2_PA3
+		        
+				config BSP_CONFIG_CANFD1_PIN_GROUP_PA2_PA3
+			    	bool "PA2 and PA3"
+				config BSP_CONFIG_CANFD1_PIN_GROUP_PB25_PB26
+			    	bool "PB25 and PB26"
+			endchoice
+			
+			if BSP_CONFIG_CANFD1_PIN_GROUP_PA2_PA3
+				menu "PA2"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA2_CANFD1_RX
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA2_CANFD1_RX
+				    	bool "CANFD1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA2_OUT_LVL_NA
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA2_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA2_MODE
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA2_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA2_PP
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA2_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA2_MAX_SPEED
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA2_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PA3"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA3_CANFD1_TX
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA3_CANFD1_TX
+				    	bool "CANFD1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA3_OUT_LVL_NA
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA3_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA3_MODE
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA3_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA3_PP
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA3_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PA3_MAX_SPEED
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PA3_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			
+			if BSP_CONFIG_CANFD1_PIN_GROUP_PB25_PB26
+				menu "PB25"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB25_CANFD1_RX
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB25_CANFD1_RX
+				    	bool "CANFD1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB25_OUT_LVL_NA
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB25_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB25_MODE
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB25_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB25_PP
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB25_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB25_MAX_SPEED
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB25_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PB26"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB26_CANFD1_TX
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB26_CANFD1_TX
+				    	bool "CANFD1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB26_OUT_LVL_NA
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB26_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB26_MODE
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB26_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB26_PP
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB26_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CANFD1_PIN_GROUP_PB26_MAX_SPEED
+					config BSP_CONFIG_CANFD1_PIN_GROUP_PB26_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+		endmenu
+	endif
+	endif #BSP_CONFIG_CHIP_GC9005
+
+	
+endif
+endmenu
+#CANFD config end

@@ -1,0 +1,23 @@
+from building import *
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd,cwd + '/Config',cwd + '/csi_ahmi',cwd + '/Driver',cwd + '/Player/adapt',cwd + '/Player/core',cwd + '/Simulator',cwd + '/sxgl/include',cwd + '/testFunc',cwd + '/Touch',cwd + '/Widget']
+src     = Glob('*.cpp')
+src     += Glob('csi_ahmi/*.c')
+#src     += Glob('Driver/*.c')
+src     += Glob('Player/core/*.cpp')
+#src     += Glob('Simulator/*.c')
+src     += Glob('sxgl/source/*.cpp')
+#src     += Glob('testFunc/*.cpp')
+src     += Glob('Touch/*.cpp')
+src     += Glob('Widget/*.cpp')
+CPPPATH = inc
+SrcRemove(src, ['products.cpp'])
+SrcRemove(src, ['profiling.cpp'])
+SrcRemove(src, ['widgetClass_1.cpp'])	
+	
+group = DefineGroup('Com_AHMI', src, depend = ['USING_COMMONSRC'], CPPPATH = CPPPATH)
+
+Return('group')
+

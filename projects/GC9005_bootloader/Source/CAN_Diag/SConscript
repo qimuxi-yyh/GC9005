@@ -1,0 +1,18 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd = GetCurrentDir()
+inc = [cwd,cwd+'/NWL',cwd+'/SRV',cwd+'/SRV/Repro',cwd+'/SRV/SIDInclude',cwd+'/SRV/SIDSource/SID_XTD']
+
+src = Glob('*.c')
+src += Glob('NWL/*.c')
+src += Glob('SRV/*.c')
+src += Glob('SRV/Repro/*.c')
+src += Glob('SRV/SIDSource/*.c')
+src += Glob('SRV/SIDSource/SID_XTD/*.c')
+CPPPATH = inc
+
+group = DefineGroup('Source_CAN_Diag', src, depend = [''], CPPPATH = CPPPATH)
+
+Return('group')

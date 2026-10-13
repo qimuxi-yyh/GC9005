@@ -1,0 +1,1 @@
+xcopy J-Link "%appdata%\SEGGER\JLinkDevices\Thorsianway" /e /y /i /q

@@ -1,0 +1,46 @@
+mainmenu "RT-Thread Configuration"
+
+config BSP_DIR
+    string
+    option env="BSP_ROOT"
+    default "."
+
+config RTT_DIR
+    string
+    option env="RTT_ROOT"
+    default "../../rt-thread"
+
+config PKGS_DIR
+    string
+    option env="PKGS_ROOT"
+    default "packages"      
+    
+config BOARD_DIR
+    string
+    default "../../board"      
+    
+config LIB_DIR
+    string
+    default "../../libraries"      
+
+config SOC_GC9005
+    bool
+    select ARCH_RISCV32
+    select RT_USING_COMPONENTS_INIT
+    select RT_USING_USER_MAIN
+    default y
+    
+config PLATFORM_DIR
+    string
+    option env="PLATFORM_DIR"
+    default ""
+config RUN_BOOT_CPU0_CPU1
+	int 
+	default 1
+source "$RTT_DIR/Kconfig"
+source "$PKGS_DIR/Kconfig"
+source "$BOARD_DIR/Kconfig"
+source "$LIB_DIR/Kconfig"
+source "$LIB_DIR/Bsp_Config/Kconfig"
+source "applications/Kconfig"
+

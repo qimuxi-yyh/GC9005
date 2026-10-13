@@ -1,0 +1,2178 @@
+menu "UART Config"
+config BSP_CONFIG_UART
+    bool "Config UART"
+    default n
+if BSP_CONFIG_UART
+
+	config BSP_CONFIG_UART0
+	    bool "Config UART0"
+	    default n
+    if BSP_CONFIG_UART0
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_UART0_MODE_ASYNC
+	        
+			config BSP_CONFIG_UART0_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_UART0_MODE_ASYNC
+		    	bool "Asynchronous"
+			config BSP_CONFIG_UART0_MODE_HALF_DUPLEX
+		    	bool "Single Wire (Half-Duplex)"
+			config BSP_CONFIG_UART0_MODE_MULTI_COM
+		    	bool "Multiprocessor Communication"
+			config BSP_CONFIG_UART0_MODE_IRDA
+		    	bool "IrDA"
+			config BSP_CONFIG_UART0_MODE_LIN
+		    	bool "LIN"
+		endchoice
+	endif
+	    
+	if BSP_CONFIG_UART0 && BSP_CONFIG_UART0_MODE_ASYNC
+		menu "Parameter Settings"
+			menu "Basic Parameters"
+			config BSP_CONFIG_UART0_BAUDRATES
+				int "Baud Rate(0~3000000)<Bits/s>"
+				range 0 3000000
+				default 115200
+			choice
+		        prompt "Word Length"
+		        default BSP_CONFIG_UART0_WORDLENGTH_8
+		        
+				config BSP_CONFIG_UART0_WORDLENGTH_8
+			    	bool "8 Bits (including Parity)"
+				config BSP_CONFIG_UART0_WORDLENGTH_9
+			    	bool "9 Bits (including Parity)"
+			endchoice
+			choice
+		        prompt "Parity"
+		        default BSP_CONFIG_UART0_PARITY_NONE
+		        
+				config BSP_CONFIG_UART0_PARITY_NONE
+			    	bool "None"
+				config BSP_CONFIG_UART0_PARITY_EVEN
+			    	bool "Even"
+				config BSP_CONFIG_UART0_PARITY_ODD
+			    	bool "Odd"
+			endchoice
+			choice
+		        prompt "Stop Bits"
+		        default BSP_CONFIG_UART0_STOP_BITS_1
+		        
+				config BSP_CONFIG_UART0_STOP_BITS_1
+			    	bool "1"
+				config BSP_CONFIG_UART0_STOP_BITS_2
+			    	bool "2"
+			endchoice
+			endmenu
+			
+			menu "Advanced Parameters"
+			choice
+		        prompt "Data Direction"
+		        default BSP_CONFIG_UART0_RX_AND_TX
+		        
+				config BSP_CONFIG_UART0_RX_AND_TX
+			    	bool "Receive and Transmit"
+				config BSP_CONFIG_UART0_RX_ONLY
+			    	bool "Receive Only"
+				config BSP_CONFIG_UART0_TX_ONLY
+			    	bool "Transmit Only"
+			endchoice
+			choice
+		        prompt "Over Sampling"
+		        default BSP_CONFIG_UART0_OVER_SAMPLES_8
+		        
+				config BSP_CONFIG_UART0_OVER_SAMPLES_8
+			    	bool "8 Samples"
+			endchoice
+			endmenu
+		endmenu
+		menu "GPIO Settings"
+			#***GC9002******************************************************************************
+			if BSP_CONFIG_CHIP_GC9002
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_UART0_PIN_GROUP_PB14_PB15
+		        
+				config BSP_CONFIG_UART0_PIN_GROUP_PA0_PA1
+			    	bool "PA0 and PA1"
+				config BSP_CONFIG_UART0_PIN_GROUP_PB2_PB3
+			    	bool "PB2 and PB3"
+				config BSP_CONFIG_UART0_PIN_GROUP_PB14_PB15
+			    	bool "PB14 and PB15"
+			endchoice
+			if BSP_CONFIG_UART0_PIN_GROUP_PA0_PA1
+				menu "PA1"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_UART0_TX
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_UART0_TX
+				    	bool "UART0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PA0"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_UART0_RX
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_UART0_RX
+				    	bool "UART0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART0_PIN_GROUP_PB2_PB3
+				menu "PB3"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_UART0_TX
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_UART0_TX
+				    	bool "UART0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB2"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_UART0_RX
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_UART0_RX
+				    	bool "UART0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART0_PIN_GROUP_PB14_PB15
+				menu "PB15"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB15_UART0_TX
+					config BSP_CONFIG_UART0_PIN_GROUP_PB15_UART0_TX
+				    	bool "UART0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB15_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PB15_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB15_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PB15_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB15_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PB15_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB15_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PB15_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB14"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB14_UART0_RX
+					config BSP_CONFIG_UART0_PIN_GROUP_PB14_UART0_RX
+				    	bool "UART0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB14_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PB14_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB14_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PB14_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB14_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PB14_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB14_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PB14_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9002
+			
+			#***GC9005******************************************************************************
+			if BSP_CONFIG_CHIP_GC9005
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_UART0_PIN_GROUP_PC6_PC7
+		        
+				config BSP_CONFIG_UART0_PIN_GROUP_PA0_PA1
+			    	bool "PA0 and PA1"
+				config BSP_CONFIG_UART0_PIN_GROUP_PC6_PC7
+			    	bool "PC6 and PC7"
+				config BSP_CONFIG_UART0_PIN_GROUP_PB2_PB3
+			    	bool "PB2 and PB3"
+			endchoice
+			if BSP_CONFIG_UART0_PIN_GROUP_PA0_PA1
+				menu "PA0"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_UART0_TX
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_UART0_TX
+				    	bool "UART0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA0_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PA0_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PA1"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_UART0_RX
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_UART0_RX
+				    	bool "UART0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PA1_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PA1_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART0_PIN_GROUP_PC6_PC7
+				menu "PC6"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC6_UART0_TX
+					config BSP_CONFIG_UART0_PIN_GROUP_PC6_UART0_TX
+				    	bool "UART0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC6_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PC6_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC6_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PC6_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC6_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PC6_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC6_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PC6_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PC7"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC7_UART0_RX
+					config BSP_CONFIG_UART0_PIN_GROUP_PC7_UART0_RX
+				    	bool "UART0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC7_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PC7_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC7_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PC7_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC7_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PC7_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PC7_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PC7_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART0_PIN_GROUP_PB2_PB3
+				menu "PB2"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_UART0_TX
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_UART0_TX
+				    	bool "UART0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB2_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PB2_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB3"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_UART0_RX
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_UART0_RX
+				    	bool "UART0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_OUT_LVL_NA
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_MODE
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_PP
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART0_PIN_GROUP_PB3_MAX_SPEED
+					config BSP_CONFIG_UART0_PIN_GROUP_PB3_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9005
+			
+		endmenu
+	endif
+	
+	
+	
+	config BSP_CONFIG_UART1
+	    bool "Config UART1"
+	    default n
+    if BSP_CONFIG_UART1
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_UART1_MODE_ASYNC
+	        
+			config BSP_CONFIG_UART1_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_UART1_MODE_ASYNC
+		    	bool "Asynchronous"
+			config BSP_CONFIG_UART1_MODE_HALF_DUPLEX
+		    	bool "Single Wire (Half-Duplex)"
+			config BSP_CONFIG_UART1_MODE_MULTI_COM
+		    	bool "Multiprocessor Communication"
+			config BSP_CONFIG_UART1_MODE_IRDA
+		    	bool "IrDA"
+			config BSP_CONFIG_UART1_MODE_LIN
+		    	bool "LIN"
+		endchoice
+	endif
+	    
+	if BSP_CONFIG_UART1 && BSP_CONFIG_UART1_MODE_ASYNC
+		menu "Parameter Settings"
+			menu "Basic Parameters"
+			config BSP_CONFIG_UART1_BAUDRATES
+				int "Baud Rate(0~3000000)<Bits/s>"
+				range 0 3000000
+				default 115200
+			choice
+		        prompt "Word Length"
+		        default BSP_CONFIG_UART1_WORDLENGTH_8
+		        
+				config BSP_CONFIG_UART1_WORDLENGTH_8
+			    	bool "8 Bits (including Parity)"
+				config BSP_CONFIG_UART1_WORDLENGTH_9
+			    	bool "9 Bits (including Parity)"
+			endchoice
+			choice
+		        prompt "Parity"
+		        default BSP_CONFIG_UART1_PARITY_NONE
+		        
+				config BSP_CONFIG_UART1_PARITY_NONE
+			    	bool "None"
+				config BSP_CONFIG_UART1_PARITY_EVEN
+			    	bool "Even"
+				config BSP_CONFIG_UART1_PARITY_ODD
+			    	bool "Odd"
+			endchoice
+			choice
+		        prompt "Stop Bits"
+		        default BSP_CONFIG_UART1_STOP_BITS_1
+		        
+				config BSP_CONFIG_UART1_STOP_BITS_1
+			    	bool "1"
+				config BSP_CONFIG_UART1_STOP_BITS_2
+			    	bool "2"
+			endchoice
+			endmenu
+			
+			menu "Advanced Parameters"
+			choice
+		        prompt "Data Direction"
+		        default BSP_CONFIG_UART1_RX_AND_TX
+		        
+				config BSP_CONFIG_UART1_RX_AND_TX
+			    	bool "Receive and Transmit"
+				config BSP_CONFIG_UART1_RX_ONLY
+			    	bool "Receive Only"
+				config BSP_CONFIG_UART1_TX_ONLY
+			    	bool "Transmit Only"
+			endchoice
+			choice
+		        prompt "Over Sampling"
+		        default BSP_CONFIG_UART1_OVER_SAMPLES_8
+		        
+				config BSP_CONFIG_UART1_OVER_SAMPLES_8
+			    	bool "8 Samples"
+			endchoice
+			endmenu
+		endmenu
+		menu "GPIO Settings"
+			#***GC9002******************************************************************************
+			if BSP_CONFIG_CHIP_GC9002
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_UART1_PIN_GROUP_PB6_PB7
+		        
+				config BSP_CONFIG_UART1_PIN_GROUP_PA2_PA3_BK
+			    	bool "PA2 and PA3"
+				config BSP_CONFIG_UART1_PIN_GROUP_PB0_PB1
+			    	bool "PB0 and PB1"
+				config BSP_CONFIG_UART1_PIN_GROUP_PB6_PB7
+			    	bool "PB6 and PB7"
+			endchoice
+			if BSP_CONFIG_UART1_PIN_GROUP_PA2_PA3_BK
+				menu "PA3"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_UART1_TX
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_UART1_TX
+				    	bool "UART1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PA2"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_UART1_RX
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_UART1_RX
+				    	bool "UART1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART1_PIN_GROUP_PB0_PB1
+				menu "PB1"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB1_UART1_TX
+					config BSP_CONFIG_UART1_PIN_GROUP_PB1_UART1_TX
+				    	bool "UART1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB1_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PB1_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB1_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PB1_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB1_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PB1_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB1_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PB1_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB0"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB0_UART1_RX
+					config BSP_CONFIG_UART1_PIN_GROUP_PB0_UART1_RX
+				    	bool "UART1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB0_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PB0_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB0_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PB0_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB0_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PB0_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB0_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PB0_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART1_PIN_GROUP_PB6_PB7
+				menu "PB7"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB7_UART1_TX
+					config BSP_CONFIG_UART1_PIN_GROUP_PB7_UART1_TX
+				    	bool "UART1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB7_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PB7_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB7_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PB7_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB7_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PB7_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB7_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PB7_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB6"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB6_UART1_RX
+					config BSP_CONFIG_UART1_PIN_GROUP_PB6_UART1_RX
+				    	bool "UART1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB6_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PB6_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB6_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PB6_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB6_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PB6_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB6_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PB6_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9002
+			
+			#***GC9005***********************************************************************
+			if BSP_CONFIG_CHIP_GC9005
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_UART1_PIN_GROUP_PC11_PC12
+		        
+				config BSP_CONFIG_UART1_PIN_GROUP_PA2_PA3
+			    	bool "PA2 and PA3"
+				config BSP_CONFIG_UART1_PIN_GROUP_PC11_PC12
+			    	bool "PC11 and PC12"
+				config BSP_CONFIG_UART1_PIN_GROUP_PB4_PB5
+			    	bool "PB4 and PB5"
+			endchoice
+			if BSP_CONFIG_UART1_PIN_GROUP_PA2_PA3
+				menu "PA2"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_UART1_TX
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_UART1_TX
+				    	bool "UART1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA2_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PA2_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PA3"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_UART1_RX
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_UART1_RX
+				    	bool "UART1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PA3_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PA3_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART1_PIN_GROUP_PC11_PC12
+				menu "PC11"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC11_UART1_TX
+					config BSP_CONFIG_UART1_PIN_GROUP_PC11_UART1_TX
+				    	bool "UART1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC11_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PC11_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC11_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PC11_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC11_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PC11_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC11_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PC11_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PC12"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC12_UART1_RX
+					config BSP_CONFIG_UART1_PIN_GROUP_PC12_UART1_RX
+				    	bool "UART1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC12_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PC12_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC12_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PC12_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC12_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PC12_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PC12_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PC12_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART1_PIN_GROUP_PB4_PB5
+				menu "PB4"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB4_UART1_TX
+					config BSP_CONFIG_UART1_PIN_GROUP_PB4_UART1_TX
+				    	bool "UART1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB4_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PB4_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB4_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PB4_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB4_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PB4_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB4_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PB4_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB5"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB5_UART1_RX
+					config BSP_CONFIG_UART1_PIN_GROUP_PB5_UART1_RX
+				    	bool "UART1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB5_OUT_LVL_NA
+					config BSP_CONFIG_UART1_PIN_GROUP_PB5_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB5_MODE
+					config BSP_CONFIG_UART1_PIN_GROUP_PB5_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB5_PP
+					config BSP_CONFIG_UART1_PIN_GROUP_PB5_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART1_PIN_GROUP_PB5_MAX_SPEED
+					config BSP_CONFIG_UART1_PIN_GROUP_PB5_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9005
+			
+		endmenu
+	endif
+	
+	
+	
+	
+	config BSP_CONFIG_UART2
+	    bool "Config UART2"
+	    default n
+    if BSP_CONFIG_UART2
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_UART2_MODE_ASYNC
+	        
+			config BSP_CONFIG_UART2_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_UART2_MODE_ASYNC
+		    	bool "Asynchronous"
+			config BSP_CONFIG_UART2_MODE_HALF_DUPLEX
+		    	bool "Single Wire (Half-Duplex)"
+			config BSP_CONFIG_UART2_MODE_MULTI_COM
+		    	bool "Multiprocessor Communication"
+			config BSP_CONFIG_UART2_MODE_IRDA
+		    	bool "IrDA"
+			config BSP_CONFIG_UART2_MODE_LIN
+		    	bool "LIN"
+		endchoice
+	endif
+	    
+	if BSP_CONFIG_UART2 && BSP_CONFIG_UART2_MODE_ASYNC
+		menu "Parameter Settings"
+			menu "Basic Parameters"
+			config BSP_CONFIG_UART2_BAUDRATES
+				int "Baud Rate(0~3000000)<Bits/s>"
+				range 0 3000000
+				default 115200
+			choice
+		        prompt "Word Length"
+		        default BSP_CONFIG_UART2_WORDLENGTH_8
+		        
+				config BSP_CONFIG_UART2_WORDLENGTH_8
+			    	bool "8 Bits (including Parity)"
+				config BSP_CONFIG_UART2_WORDLENGTH_9
+			    	bool "9 Bits (including Parity)"
+			endchoice
+			choice
+		        prompt "Parity"
+		        default BSP_CONFIG_UART2_PARITY_NONE
+		        
+				config BSP_CONFIG_UART2_PARITY_NONE
+			    	bool "None"
+				config BSP_CONFIG_UART2_PARITY_EVEN
+			    	bool "Even"
+				config BSP_CONFIG_UART2_PARITY_ODD
+			    	bool "Odd"
+			endchoice
+			choice
+		        prompt "Stop Bits"
+		        default BSP_CONFIG_UART2_STOP_BITS_1
+		        
+				config BSP_CONFIG_UART2_STOP_BITS_1
+			    	bool "1"
+				config BSP_CONFIG_UART2_STOP_BITS_2
+			    	bool "2"
+			endchoice
+			endmenu
+			
+			menu "Advanced Parameters"
+			choice
+		        prompt "Data Direction"
+		        default BSP_CONFIG_UART2_RX_AND_TX
+		        
+				config BSP_CONFIG_UART2_RX_AND_TX
+			    	bool "Receive and Transmit"
+				config BSP_CONFIG_UART2_RX_ONLY
+			    	bool "Receive Only"
+				config BSP_CONFIG_UART2_TX_ONLY
+			    	bool "Transmit Only"
+			endchoice
+			choice
+		        prompt "Over Sampling"
+		        default BSP_CONFIG_UART2_OVER_SAMPLES_8
+		        
+				config BSP_CONFIG_UART2_OVER_SAMPLES_8
+			    	bool "8 Samples"
+			endchoice
+			endmenu
+		endmenu
+		menu "GPIO Settings"
+			#***GC9002******************************************************************************
+			if BSP_CONFIG_CHIP_GC9002
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_UART2_PIN_GROUP_PB8_PB9
+		        
+				config BSP_CONFIG_UART2_PIN_GROUP_PA4_PA5
+			    	bool "PA4 and PA5"
+				config BSP_CONFIG_UART2_PIN_GROUP_PA15_PA16
+			    	bool "PA15 and PA16"
+				config BSP_CONFIG_UART2_PIN_GROUP_PB8_PB9
+			    	bool "PB8 and PB9"
+			endchoice
+			if BSP_CONFIG_UART2_PIN_GROUP_PA4_PA5
+				menu "PA5"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA5_UART2_TX
+					config BSP_CONFIG_UART2_PIN_GROUP_PA5_UART2_TX
+				    	bool "UART2_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA5_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PA5_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA5_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PA5_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA5_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PA5_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA5_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PA5_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PA4"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA4_UART2_RX
+					config BSP_CONFIG_UART2_PIN_GROUP_PA4_UART2_RX
+				    	bool "UART2_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA4_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PA4_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA4_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PA4_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA4_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PA4_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA4_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PA4_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART2_PIN_GROUP_PA15_PA16
+				menu "PA16"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA16_UART2_TX
+					config BSP_CONFIG_UART2_PIN_GROUP_PA16_UART2_TX
+				    	bool "UART2_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA16_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PA16_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA16_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PA16_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA16_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PA16_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA16_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PA16_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PA15"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA15_UART2_RX
+					config BSP_CONFIG_UART2_PIN_GROUP_PA15_UART2_RX
+				    	bool "UART2_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA15_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PA15_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA15_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PA15_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA15_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PA15_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PA15_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PA15_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART2_PIN_GROUP_PB8_PB9
+				menu "PB9"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB9_UART2_TX
+					config BSP_CONFIG_UART2_PIN_GROUP_PB9_UART2_TX
+				    	bool "UART2_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB9_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PB9_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB9_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PB9_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB9_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PB9_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB9_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PB9_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB8"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB8_UART2_RX
+					config BSP_CONFIG_UART2_PIN_GROUP_PB8_UART2_RX
+				    	bool "UART2_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB8_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PB8_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB8_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PB8_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB8_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PB8_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB8_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PB8_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9002
+			
+			#***GC9005******************************************************************************
+			if BSP_CONFIG_CHIP_GC9005
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_UART2_PIN_GROUP_PC20_PC21
+		        
+				config BSP_CONFIG_UART2_PIN_GROUP_PC20_PC21
+			    	bool "PC20 and PC21"
+				config BSP_CONFIG_UART2_PIN_GROUP_PB10_PB11
+			    	bool "PB10 and PB11"
+			endchoice
+			if BSP_CONFIG_UART2_PIN_GROUP_PC20_PC21
+				menu "PC20"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC20_UART2_TX
+					config BSP_CONFIG_UART2_PIN_GROUP_PC20_UART2_TX
+				    	bool "UART2_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC20_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PC20_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC20_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PC20_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC20_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PC20_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC20_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PC20_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PC21"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC21_UART2_RX
+					config BSP_CONFIG_UART2_PIN_GROUP_PC21_UART2_RX
+				    	bool "UART2_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC21_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PC21_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC21_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PC21_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC21_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PC21_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PC21_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PC21_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			if BSP_CONFIG_UART2_PIN_GROUP_PB10_PB11
+				menu "PB10"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB10_UART2_TX
+					config BSP_CONFIG_UART2_PIN_GROUP_PB10_UART2_TX
+				    	bool "UART2_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB10_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PB10_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB10_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PB10_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB10_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PB10_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB10_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PB10_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+				menu "PB11"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB11_UART2_RX
+					config BSP_CONFIG_UART2_PIN_GROUP_PB11_UART2_RX
+				    	bool "UART2_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB11_OUT_LVL_NA
+					config BSP_CONFIG_UART2_PIN_GROUP_PB11_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB11_MODE
+					config BSP_CONFIG_UART2_PIN_GROUP_PB11_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB11_PP
+					config BSP_CONFIG_UART2_PIN_GROUP_PB11_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_UART2_PIN_GROUP_PB11_MAX_SPEED
+					config BSP_CONFIG_UART2_PIN_GROUP_PB11_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+			endif
+			endif #BSP_CONFIG_CHIP_GC9005
+			
+		endmenu
+	endif
+	
+	
+	if BSP_CONFIG_CHIP_GC9005
+		config BSP_CONFIG_UART3
+		    bool "Config UART3"
+		    default n
+	    if BSP_CONFIG_UART3
+			choice
+		        prompt "Mode"
+		        default BSP_CONFIG_UART3_MODE_ASYNC
+		        
+				config BSP_CONFIG_UART3_MODE_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_UART3_MODE_ASYNC
+			    	bool "Asynchronous"
+				config BSP_CONFIG_UART3_MODE_HALF_DUPLEX
+			    	bool "Single Wire (Half-Duplex)"
+				config BSP_CONFIG_UART3_MODE_MULTI_COM
+			    	bool "Multiprocessor Communication"
+				config BSP_CONFIG_UART3_MODE_IRDA
+			    	bool "IrDA"
+				config BSP_CONFIG_UART3_MODE_LIN
+			    	bool "LIN"
+			endchoice
+		endif
+		    
+		if BSP_CONFIG_UART3 && BSP_CONFIG_UART3_MODE_ASYNC
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+				config BSP_CONFIG_UART3_BAUDRATES
+					int "Baud Rate(0~3000000)<Bits/s>"
+					range 0 3000000
+					default 115200
+				choice
+			        prompt "Word Length"
+			        default BSP_CONFIG_UART3_WORDLENGTH_8
+			        
+					config BSP_CONFIG_UART3_WORDLENGTH_8
+				    	bool "8 Bits (including Parity)"
+					config BSP_CONFIG_UART3_WORDLENGTH_9
+				    	bool "9 Bits (including Parity)"
+				endchoice
+				choice
+			        prompt "Parity"
+			        default BSP_CONFIG_UART3_PARITY_NONE
+			        
+					config BSP_CONFIG_UART3_PARITY_NONE
+				    	bool "None"
+					config BSP_CONFIG_UART3_PARITY_EVEN
+				    	bool "Even"
+					config BSP_CONFIG_UART3_PARITY_ODD
+				    	bool "Odd"
+				endchoice
+				choice
+			        prompt "Stop Bits"
+			        default BSP_CONFIG_UART3_STOP_BITS_1
+			        
+					config BSP_CONFIG_UART3_STOP_BITS_1
+				    	bool "1"
+					config BSP_CONFIG_UART3_STOP_BITS_2
+				    	bool "2"
+				endchoice
+				endmenu
+				
+				menu "Advanced Parameters"
+				choice
+			        prompt "Data Direction"
+			        default BSP_CONFIG_UART3_RX_AND_TX
+			        
+					config BSP_CONFIG_UART3_RX_AND_TX
+				    	bool "Receive and Transmit"
+					config BSP_CONFIG_UART3_RX_ONLY
+				    	bool "Receive Only"
+					config BSP_CONFIG_UART3_TX_ONLY
+				    	bool "Transmit Only"
+				endchoice
+				choice
+			        prompt "Over Sampling"
+			        default BSP_CONFIG_UART3_OVER_SAMPLES_8
+			        
+					config BSP_CONFIG_UART3_OVER_SAMPLES_8
+				    	bool "8 Samples"
+				endchoice
+				endmenu
+			endmenu
+			menu "GPIO Settings"
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_UART3_PIN_GROUP_PC25_PC26
+			        
+					config BSP_CONFIG_UART3_PIN_GROUP_PC25_PC26
+				    	bool "PC25 and PC26"
+					config BSP_CONFIG_UART3_PIN_GROUP_PB12_PB13
+				    	bool "PB12 and PB13"
+				endchoice
+				if BSP_CONFIG_UART3_PIN_GROUP_PC25_PC26
+					menu "PC25"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC25_UART3_TX
+						config BSP_CONFIG_UART3_PIN_GROUP_PC25_UART3_TX
+					    	bool "UART3_TX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC25_OUT_LVL_NA
+						config BSP_CONFIG_UART3_PIN_GROUP_PC25_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC25_MODE
+						config BSP_CONFIG_UART3_PIN_GROUP_PC25_MODE
+					    	bool "Alternate Function Push Pull"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC25_PP
+						config BSP_CONFIG_UART3_PIN_GROUP_PC25_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC25_MAX_SPEED
+						config BSP_CONFIG_UART3_PIN_GROUP_PC25_MAX_SPEED
+					    	bool "High"
+					endchoice
+					endmenu
+					menu "PC26"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC26_UART3_RX
+						config BSP_CONFIG_UART3_PIN_GROUP_PC26_UART3_RX
+					    	bool "UART3_RX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC26_OUT_LVL_NA
+						config BSP_CONFIG_UART3_PIN_GROUP_PC26_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC26_MODE
+						config BSP_CONFIG_UART3_PIN_GROUP_PC26_MODE
+					    	bool "Alternate Function Input"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC26_PP
+						config BSP_CONFIG_UART3_PIN_GROUP_PC26_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PC26_MAX_SPEED
+						config BSP_CONFIG_UART3_PIN_GROUP_PC26_MAX_SPEED
+					    	bool "n/a"
+					endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_UART3_PIN_GROUP_PB12_PB13
+					menu "PB12"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB12_UART3_TX
+						config BSP_CONFIG_UART3_PIN_GROUP_PB12_UART3_TX
+					    	bool "UART3_TX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB12_OUT_LVL_NA
+						config BSP_CONFIG_UART3_PIN_GROUP_PB12_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB12_MODE
+						config BSP_CONFIG_UART3_PIN_GROUP_PB12_MODE
+					    	bool "Alternate Function Push Pull"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB12_PP
+						config BSP_CONFIG_UART3_PIN_GROUP_PB12_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB12_MAX_SPEED
+						config BSP_CONFIG_UART3_PIN_GROUP_PB12_MAX_SPEED
+					    	bool "High"
+					endchoice
+					endmenu
+					menu "PB13"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB13_UART3_RX
+						config BSP_CONFIG_UART3_PIN_GROUP_PB13_UART3_RX
+					    	bool "UART3_RX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB13_OUT_LVL_NA
+						config BSP_CONFIG_UART3_PIN_GROUP_PB13_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB13_MODE
+						config BSP_CONFIG_UART3_PIN_GROUP_PB13_MODE
+					    	bool "Alternate Function Input"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB13_PP
+						config BSP_CONFIG_UART3_PIN_GROUP_PB13_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART3_PIN_GROUP_PB13_MAX_SPEED
+						config BSP_CONFIG_UART3_PIN_GROUP_PB13_MAX_SPEED
+					    	bool "n/a"
+					endchoice
+					endmenu
+				endif
+				
+				
+			endmenu
+		endif
+		
+		
+		
+		config BSP_CONFIG_UART4
+		    bool "Config UART4"
+		    default n
+	    if BSP_CONFIG_UART4
+			choice
+		        prompt "Mode"
+		        default BSP_CONFIG_UART4_MODE_ASYNC
+		        
+				config BSP_CONFIG_UART4_MODE_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_UART4_MODE_ASYNC
+			    	bool "Asynchronous"
+				config BSP_CONFIG_UART4_MODE_HALF_DUPLEX
+			    	bool "Single Wire (Half-Duplex)"
+				config BSP_CONFIG_UART4_MODE_MULTI_COM
+			    	bool "Multiprocessor Communication"
+				config BSP_CONFIG_UART4_MODE_IRDA
+			    	bool "IrDA"
+				config BSP_CONFIG_UART4_MODE_LIN
+			    	bool "LIN"
+			endchoice
+		endif
+		    
+		if BSP_CONFIG_UART4 && BSP_CONFIG_UART4_MODE_ASYNC
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+				config BSP_CONFIG_UART4_BAUDRATES
+					int "Baud Rate(0~3000000)<Bits/s>"
+					range 0 3000000
+					default 115200
+				choice
+			        prompt "Word Length"
+			        default BSP_CONFIG_UART4_WORDLENGTH_8
+			        
+					config BSP_CONFIG_UART4_WORDLENGTH_8
+				    	bool "8 Bits (including Parity)"
+					config BSP_CONFIG_UART4_WORDLENGTH_9
+				    	bool "9 Bits (including Parity)"
+				endchoice
+				choice
+			        prompt "Parity"
+			        default BSP_CONFIG_UART4_PARITY_NONE
+			        
+					config BSP_CONFIG_UART4_PARITY_NONE
+				    	bool "None"
+					config BSP_CONFIG_UART4_PARITY_EVEN
+				    	bool "Even"
+					config BSP_CONFIG_UART4_PARITY_ODD
+				    	bool "Odd"
+				endchoice
+				choice
+			        prompt "Stop Bits"
+			        default BSP_CONFIG_UART4_STOP_BITS_1
+			        
+					config BSP_CONFIG_UART4_STOP_BITS_1
+				    	bool "1"
+					config BSP_CONFIG_UART4_STOP_BITS_2
+				    	bool "2"
+				endchoice
+				endmenu
+				
+				menu "Advanced Parameters"
+				choice
+			        prompt "Data Direction"
+			        default BSP_CONFIG_UART4_RX_AND_TX
+			        
+					config BSP_CONFIG_UART4_RX_AND_TX
+				    	bool "Receive and Transmit"
+					config BSP_CONFIG_UART4_RX_ONLY
+				    	bool "Receive Only"
+					config BSP_CONFIG_UART4_TX_ONLY
+				    	bool "Transmit Only"
+				endchoice
+				choice
+			        prompt "Over Sampling"
+			        default BSP_CONFIG_UART4_OVER_SAMPLES_8
+			        
+					config BSP_CONFIG_UART4_OVER_SAMPLES_8
+				    	bool "8 Samples"
+				endchoice
+				endmenu
+			endmenu
+			menu "GPIO Settings"
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_UART4_PIN_GROUP_PB4_PB5
+			        
+					config BSP_CONFIG_UART4_PIN_GROUP_PB4_PB5
+				    	bool "PB4 and PB5"
+					config BSP_CONFIG_UART4_PIN_GROUP_PB20_PB21
+				    	bool "PB20 and PB21"
+				endchoice
+				if BSP_CONFIG_UART4_PIN_GROUP_PB4_PB5
+					menu "PB4"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB4_UART4_TX
+						config BSP_CONFIG_UART4_PIN_GROUP_PB4_UART4_TX
+					    	bool "UART4_TX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB4_OUT_LVL_NA
+						config BSP_CONFIG_UART4_PIN_GROUP_PB4_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB4_MODE
+						config BSP_CONFIG_UART4_PIN_GROUP_PB4_MODE
+					    	bool "Alternate Function Push Pull"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB4_PP
+						config BSP_CONFIG_UART4_PIN_GROUP_PB4_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB4_MAX_SPEED
+						config BSP_CONFIG_UART4_PIN_GROUP_PB4_MAX_SPEED
+					    	bool "High"
+					endchoice
+					endmenu
+					menu "PB5"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB5_UART4_RX
+						config BSP_CONFIG_UART4_PIN_GROUP_PB5_UART4_RX
+					    	bool "UART4_RX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB5_OUT_LVL_NA
+						config BSP_CONFIG_UART4_PIN_GROUP_PB5_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB5_MODE
+						config BSP_CONFIG_UART4_PIN_GROUP_PB5_MODE
+					    	bool "Alternate Function Input"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB5_PP
+						config BSP_CONFIG_UART4_PIN_GROUP_PB5_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB5_MAX_SPEED
+						config BSP_CONFIG_UART4_PIN_GROUP_PB5_MAX_SPEED
+					    	bool "n/a"
+					endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_UART4_PIN_GROUP_PB20_PB21
+					menu "PB20"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB20_UART4_TX
+						config BSP_CONFIG_UART4_PIN_GROUP_PB20_UART4_TX
+					    	bool "UART4_TX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB20_OUT_LVL_NA
+						config BSP_CONFIG_UART4_PIN_GROUP_PB20_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB20_MODE
+						config BSP_CONFIG_UART4_PIN_GROUP_PB20_MODE
+					    	bool "Alternate Function Push Pull"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB20_PP
+						config BSP_CONFIG_UART4_PIN_GROUP_PB20_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB20_MAX_SPEED
+						config BSP_CONFIG_UART4_PIN_GROUP_PB20_MAX_SPEED
+					    	bool "High"
+					endchoice
+					endmenu
+					menu "PB21"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB21_UART4_RX
+						config BSP_CONFIG_UART4_PIN_GROUP_PB21_UART4_RX
+					    	bool "UART4_RX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB21_OUT_LVL_NA
+						config BSP_CONFIG_UART4_PIN_GROUP_PB21_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB21_MODE
+						config BSP_CONFIG_UART4_PIN_GROUP_PB21_MODE
+					    	bool "Alternate Function Input"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB21_PP
+						config BSP_CONFIG_UART4_PIN_GROUP_PB21_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART4_PIN_GROUP_PB21_MAX_SPEED
+						config BSP_CONFIG_UART4_PIN_GROUP_PB21_MAX_SPEED
+					    	bool "n/a"
+					endchoice
+					endmenu
+				endif
+				
+				
+			endmenu
+		endif
+		
+		
+		config BSP_CONFIG_UART5
+		    bool "Config UART5"
+		    default n
+	    if BSP_CONFIG_UART5
+			choice
+		        prompt "Mode"
+		        default BSP_CONFIG_UART5_MODE_ASYNC
+		        
+				config BSP_CONFIG_UART5_MODE_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_UART5_MODE_ASYNC
+			    	bool "Asynchronous"
+				config BSP_CONFIG_UART5_MODE_HALF_DUPLEX
+			    	bool "Single Wire (Half-Duplex)"
+				config BSP_CONFIG_UART5_MODE_MULTI_COM
+			    	bool "Multiprocessor Communication"
+				config BSP_CONFIG_UART5_MODE_IRDA
+			    	bool "IrDA"
+				config BSP_CONFIG_UART5_MODE_LIN
+			    	bool "LIN"
+			endchoice
+		endif
+		    
+		if BSP_CONFIG_UART5 && BSP_CONFIG_UART5_MODE_ASYNC
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+				config BSP_CONFIG_UART5_BAUDRATES
+					int "Baud Rate(0~3000000)<Bits/s>"
+					range 0 3000000
+					default 115200
+				choice
+			        prompt "Word Length"
+			        default BSP_CONFIG_UART5_WORDLENGTH_8
+			        
+					config BSP_CONFIG_UART5_WORDLENGTH_8
+				    	bool "8 Bits (including Parity)"
+					config BSP_CONFIG_UART5_WORDLENGTH_9
+				    	bool "9 Bits (including Parity)"
+				endchoice
+				choice
+			        prompt "Parity"
+			        default BSP_CONFIG_UART5_PARITY_NONE
+			        
+					config BSP_CONFIG_UART5_PARITY_NONE
+				    	bool "None"
+					config BSP_CONFIG_UART5_PARITY_EVEN
+				    	bool "Even"
+					config BSP_CONFIG_UART5_PARITY_ODD
+				    	bool "Odd"
+				endchoice
+				choice
+			        prompt "Stop Bits"
+			        default BSP_CONFIG_UART5_STOP_BITS_1
+			        
+					config BSP_CONFIG_UART5_STOP_BITS_1
+				    	bool "1"
+					config BSP_CONFIG_UART5_STOP_BITS_2
+				    	bool "2"
+				endchoice
+				endmenu
+				
+				menu "Advanced Parameters"
+				choice
+			        prompt "Data Direction"
+			        default BSP_CONFIG_UART5_RX_AND_TX
+			        
+					config BSP_CONFIG_UART5_RX_AND_TX
+				    	bool "Receive and Transmit"
+					config BSP_CONFIG_UART5_RX_ONLY
+				    	bool "Receive Only"
+					config BSP_CONFIG_UART5_TX_ONLY
+				    	bool "Transmit Only"
+				endchoice
+				choice
+			        prompt "Over Sampling"
+			        default BSP_CONFIG_UART5_OVER_SAMPLES_8
+			        
+					config BSP_CONFIG_UART5_OVER_SAMPLES_8
+				    	bool "8 Samples"
+				endchoice
+				endmenu
+			endmenu
+			menu "GPIO Settings"
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_UART5_PIN_GROUP_PB6_PB7
+			        
+					config BSP_CONFIG_UART5_PIN_GROUP_PB6_PB7
+				    	bool "PB6 and PB7"
+					config BSP_CONFIG_UART5_PIN_GROUP_PB22_PB23
+				    	bool "PB22 and PB23"
+				endchoice
+				if BSP_CONFIG_UART5_PIN_GROUP_PB6_PB7
+					menu "PB6"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB6_UART5_TX
+						config BSP_CONFIG_UART5_PIN_GROUP_PB6_UART5_TX
+					    	bool "UART5_TX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB6_OUT_LVL_NA
+						config BSP_CONFIG_UART5_PIN_GROUP_PB6_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB6_MODE
+						config BSP_CONFIG_UART5_PIN_GROUP_PB6_MODE
+					    	bool "Alternate Function Push Pull"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB6_PP
+						config BSP_CONFIG_UART5_PIN_GROUP_PB6_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB6_MAX_SPEED
+						config BSP_CONFIG_UART5_PIN_GROUP_PB6_MAX_SPEED
+					    	bool "High"
+					endchoice
+					endmenu
+					menu "PB7"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB7_UART5_RX
+						config BSP_CONFIG_UART5_PIN_GROUP_PB7_UART5_RX
+					    	bool "UART5_RX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB7_OUT_LVL_NA
+						config BSP_CONFIG_UART5_PIN_GROUP_PB7_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB7_MODE
+						config BSP_CONFIG_UART5_PIN_GROUP_PB7_MODE
+					    	bool "Alternate Function Input"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB7_PP
+						config BSP_CONFIG_UART5_PIN_GROUP_PB7_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB7_MAX_SPEED
+						config BSP_CONFIG_UART5_PIN_GROUP_PB7_MAX_SPEED
+					    	bool "n/a"
+					endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_UART5_PIN_GROUP_PB22_PB23
+					menu "PB22"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB22_UART5_TX
+						config BSP_CONFIG_UART5_PIN_GROUP_PB22_UART5_TX
+					    	bool "UART5_TX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB22_OUT_LVL_NA
+						config BSP_CONFIG_UART5_PIN_GROUP_PB22_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB22_MODE
+						config BSP_CONFIG_UART5_PIN_GROUP_PB22_MODE
+					    	bool "Alternate Function Push Pull"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB22_PP
+						config BSP_CONFIG_UART5_PIN_GROUP_PB22_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB22_MAX_SPEED
+						config BSP_CONFIG_UART5_PIN_GROUP_PB22_MAX_SPEED
+					    	bool "High"
+					endchoice
+					endmenu
+					menu "PB23"
+					choice
+				        prompt "Signal on Pin"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB23_UART5_RX
+						config BSP_CONFIG_UART5_PIN_GROUP_PB23_UART5_RX
+					    	bool "UART5_RX"
+					endchoice
+					choice
+				        prompt "GPIO output level"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB23_OUT_LVL_NA
+						config BSP_CONFIG_UART5_PIN_GROUP_PB23_OUT_LVL_NA
+					    	bool "n/a"
+					endchoice
+					choice
+				        prompt "GPIO mode"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB23_MODE
+						config BSP_CONFIG_UART5_PIN_GROUP_PB23_MODE
+					    	bool "Alternate Function Input"
+					endchoice
+					choice
+				        prompt "GPIO Pull-up/Pull-down"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB23_PP
+						config BSP_CONFIG_UART5_PIN_GROUP_PB23_PP
+					    	bool "No pull-up and no pull-down"
+					endchoice
+					choice
+				        prompt "Maximum output speed"
+				        default BSP_CONFIG_UART5_PIN_GROUP_PB23_MAX_SPEED
+						config BSP_CONFIG_UART5_PIN_GROUP_PB23_MAX_SPEED
+					    	bool "n/a"
+					endchoice
+					endmenu
+				endif
+				
+				
+			endmenu
+		endif
+	endif
+	
+	
+	
+	
+endif
+endmenu
+#UART config end

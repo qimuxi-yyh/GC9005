@@ -1,0 +1,14 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd = GetCurrentDir()
+inc = [cwd+'/core']
+
+src = Glob('core/*.c')
+
+CPPPATH = inc
+
+group = DefineGroup('Com_SM', src, depend = ['USING_COMMONSRC'], CPPPATH = CPPPATH)
+
+Return('group')

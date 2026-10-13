@@ -1,0 +1,128 @@
+##############################################################################################
+##############################################################################################
+CC       = $(CROSS_PREFIX)gcc
+INC_PATH = $(INCLUDE)
+INC_PATH += -I$(shell pwd) \
+		    -I$(shell pwd)/include \
+		    -I$(shell pwd)/lib \
+		    -I$(shell pwd)/hgic_smac/umac \
+		    -I$(shell pwd)/hgic_smac/umac/app/src \
+			-I$(shell pwd)/hgic_smac/umac/app/src/utils \
+			-I$(shell pwd)/hgic_smac/umac/app/wpa_supplicant \
+		    -I$(shell pwd)/hgic_smac/umac/hgloop
+
+C_CFLAGS = $(CFLAGS) $(INC_PATH) -DHGIC_SMAC -DCONFIG_HGIC_UMAC
+
+##########################################################################
+#obj文件名前缀
+PREFIX = hgics
+
+#需要编译的源文件
+obj_src = hgic_smac/umac/app/hostapd/hapd.c \
+		hgic_smac/umac/app/hostapd/eap_register.c \
+		hgic_smac/umac/app/hostapd/config_file.c \
+		hgic_smac/umac/app/hostapd/ctrl_iface.c \
+		hgic_smac/umac/app/src/ap/ap_config.c \
+		hgic_smac/umac/app/src/ap/ap_drv_ops.c \
+		hgic_smac/umac/app/src/ap/ap_list.c \
+		hgic_smac/umac/app/src/ap/ap_mlme.c \
+		hgic_smac/umac/app/src/ap/authsrv.c \
+		hgic_smac/umac/app/src/ap/beacon.c \
+		hgic_smac/umac/app/src/ap/bss_load.c \
+		hgic_smac/umac/app/src/ap/ctrl_iface_ap.c \
+		hgic_smac/umac/app/src/ap/dfs.c \
+		hgic_smac/umac/app/src/ap/drv_callbacks.c \
+		hgic_smac/umac/app/src/ap/eap_user_db.c \
+		hgic_smac/umac/app/src/ap/hostapd.c \
+		hgic_smac/umac/app/src/ap/hw_features.c \
+		hgic_smac/umac/app/src/ap/ieee802_11.c \
+		hgic_smac/umac/app/src/ap/ieee802_11_auth.c \
+		hgic_smac/umac/app/src/ap/ieee802_11_ht.c \
+		hgic_smac/umac/app/src/ap/ieee802_11_shared.c \
+		hgic_smac/umac/app/src/ap/ieee802_11_vht.c \
+		hgic_smac/umac/app/src/ap/ieee802_1x.c \
+		hgic_smac/umac/app/src/ap/neighbor_db.c \
+		hgic_smac/umac/app/src/ap/pmksa_cache_auth.c \
+		hgic_smac/umac/app/src/ap/rrm.c \
+		hgic_smac/umac/app/src/ap/sta_info.c \
+		hgic_smac/umac/app/src/ap/tkip_countermeasures.c \
+		hgic_smac/umac/app/src/ap/utils.c \
+		hgic_smac/umac/app/src/ap/wmm.c \
+		hgic_smac/umac/app/src/ap/wpa_auth.c \
+		hgic_smac/umac/app/src/ap/wpa_auth_ft.c \
+		hgic_smac/umac/app/src/ap/wpa_auth_glue.c \
+		hgic_smac/umac/app/src/ap/wpa_auth_ie.c \
+		hgic_smac/umac/app/src/common/hw_features_common.c \
+		hgic_smac/umac/app/src/common/ieee802_11_common.c \
+		hgic_smac/umac/app/src/common/wpa_common.c \
+		hgic_smac/umac/app/src/crypto/aes-internal.c \
+		hgic_smac/umac/app/src/crypto/aes-internal-dec.c \
+		hgic_smac/umac/app/src/crypto/aes-internal-enc.c \
+		hgic_smac/umac/app/src/crypto/aes-unwrap.c \
+		hgic_smac/umac/app/src/crypto/aes-wrap.c \
+		hgic_smac/umac/app/src/crypto/aes-omac1.c \
+		hgic_smac/umac/app/src/crypto/md5.c \
+		hgic_smac/umac/app/src/crypto/md5-internal.c \
+		hgic_smac/umac/app/src/crypto/sha1.c \
+		hgic_smac/umac/app/src/crypto/sha1-internal.c \
+		hgic_smac/umac/app/src/crypto/sha1-pbkdf2.c \
+		hgic_smac/umac/app/src/crypto/sha1-prf.c \
+		hgic_smac/umac/app/src/crypto/sha256.c \
+		hgic_smac/umac/app/src/crypto/sha256-internal.c \
+		hgic_smac/umac/app/src/crypto/sha256-prf.c \
+		hgic_smac/umac/app/src/crypto/rc4.c \
+		hgic_smac/umac/app/src/drivers/driver_common.c \
+		hgic_smac/umac/app/src/drivers/driver_nl80211.c \
+		hgic_smac/umac/app/src/drivers/driver_nl80211_capa.c \
+		hgic_smac/umac/app/src/drivers/driver_nl80211_event.c \
+		hgic_smac/umac/app/src/drivers/driver_nl80211_scan.c \
+		hgic_smac/umac/app/src/drivers/drivers.c \
+		hgic_smac/umac/app/src/drivers/rfkill.c \
+		hgic_smac/umac/app/src/eapol_auth/eapol_auth_dump.c \
+		hgic_smac/umac/app/src/eapol_auth/eapol_auth_sm.c \
+		hgic_smac/umac/app/src/eap_common/eap_common.c \
+		hgic_smac/umac/app/src/eap_server/eap_server.c \
+		hgic_smac/umac/app/src/eap_server/eap_server_methods.c \
+		hgic_smac/umac/app/src/l2_packet/l2_packet_hgic.c \
+		hgic_smac/umac/app/src/rsn_supp/wpa.c \
+		hgic_smac/umac/app/src/rsn_supp/wpa_ie.c \
+		hgic_smac/umac/app/src/utils/common.c \
+		hgic_smac/umac/app/src/utils/os_hgic.c \
+		hgic_smac/umac/app/src/utils/wpabuf.c \
+		hgic_smac/umac/app/src/utils/crc32.c \
+		hgic_smac/umac/app/src/utils/bitfield.c \
+		hgic_smac/umac/app/src/utils/wpa_debug_hgic.c \
+		hgic_smac/umac/app/wpa_supplicant/bss.c \
+		hgic_smac/umac/app/wpa_supplicant/bssid_ignore.c \
+		hgic_smac/umac/app/wpa_supplicant/ctrl_iface.c \
+		hgic_smac/umac/app/wpa_supplicant/ctrl_iface_hgic.c \
+		hgic_smac/umac/app/wpa_supplicant/events.c \
+		hgic_smac/umac/app/wpa_supplicant/notify_hgic.c \
+		hgic_smac/umac/app/wpa_supplicant/scan.c \
+		hgic_smac/umac/app/wpa_supplicant/sme.c \
+		hgic_smac/umac/app/wpa_supplicant/wpa_supplicant.c \
+		hgic_smac/umac/app/wpa_supplicant/wpas.c \
+		hgic_smac/umac/app/wpa_supplicant/config.c \
+		hgic_smac/umac/app/wpa_supplicant/config_file.c \
+		hgic_smac/umac/app/wpa_supplicant/robust_av.c \
+		hgic_smac/umac/app/wpa_supplicant/wmm_ac.c \
+		hgic_smac/umac/app/wpa_supplicant/rrm.c \
+		hgic_smac/umac/app/wpa_supplicant/wpas_glue.c \
+		hgic_smac/umac/app/wpa_supplicant/op_classes.c \
+		hgic_smac/umac/app/wpa_supplicant/eap_register.c \
+
+##############################################################################
+obj_list = $(patsubst %.c, %.o, $(obj_src))
+
+#build rule
+.PHONY: all OBJS
+
+all: OBJS
+
+OBJS: $(obj_list)
+	echo $(obj_list) > app_apsta.list
+
+%.o:%.c
+	echo "$@ $<"
+	$(CC) -c -g $(C_CFLAGS) -o $@ $<
+

@@ -1,0 +1,19 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd, cwd + '/inno_dphy',cwd + '/dphy_api',cwd + '/dsi_api',cwd + '/dwc_host',cwd + '/osal']
+src     = Glob('*.c')
+src     += Glob('inno_dphy/*.c')
+src     += Glob('dphy_api/*.c')
+src     += Glob('dphy_api/pll/*.c')
+src     += Glob('dsi_api/*.c')
+src     += Glob('dwc_host/*.c')
+src     += Glob('osal/*.c')
+src     += Glob('/*.c')
+CPPPATH = inc
+
+group = DefineGroup('INNO_DPHY', src, depend = ['RT_USING_HAL_DRIVER'], CPPPATH = CPPPATH)
+
+Return('group')

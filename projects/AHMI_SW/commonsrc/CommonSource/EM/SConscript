@@ -1,0 +1,13 @@
+from building import *
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd,cwd+'/adapt',cwd+'/core']
+
+src     = Glob('core/*.c')
+
+CPPPATH = inc
+
+group = DefineGroup('Com_EM', src, depend = ['USING_COMMONSRC'],  CPPPATH = CPPPATH)
+
+Return('group')

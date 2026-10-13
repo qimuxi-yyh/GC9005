@@ -1,0 +1,34 @@
+# RT-Thread building script for component
+
+from building import *
+
+cwd = GetCurrentDir()
+src = Glob('compat/*.c')
+src += Glob('libavcodec/*.c')
+src += Glob('libavformat/*.c')
+src += Glob('libavutil/*.c')
+src += Glob('libswresample/*.c')
+CPPPATH = [cwd,cwd+'/compat',cwd+'/libavcodec',cwd+'/libavformat',cwd+'/libavutil',cwd+'/libswresample']
+SrcRemove(src, ['libavcodec/aacdec_template.c'])
+SrcRemove(src, ['libavcodec/aacpsdsp_template.c'])
+
+SrcRemove(src, ['libavcodec/aacsbr_template.c'])
+
+SrcRemove(src, ['libavcodec/fft_template.c'])
+SrcRemove(src, ['libavcodec/h264_mb_template.c'])
+SrcRemove(src, ['libavcodec/h264_mc_template.c'])
+SrcRemove(src, ['libavcodec/h264idct_template.c'])
+SrcRemove(src, ['libavcodec/h264qpel_template.c'])
+SrcRemove(src, ['libavcodec/jfdctint_template.c'])
+SrcRemove(src, ['libavcodec/mdct_template.c'])
+SrcRemove(src, ['libavcodec/sbrdsp_template.c'])
+SrcRemove(src, ['libavcodec/simple_idct_template.c'])
+SrcRemove(src, ['libavcodec/videodsp_template.c'])
+
+SrcRemove(src, ['libswresample/dither_template.c'])
+SrcRemove(src, ['libswresample/noise_shaping_data.c'])
+SrcRemove(src, ['libswresample/rematrix_template.c'])	
+SrcRemove(src, ['libswresample/resample_template.c'])	
+group = DefineGroup('ffmpeg', src, depend = ['RT_USING_LIB_FFMPEG'], CPPPATH = CPPPATH)
+
+Return('group')

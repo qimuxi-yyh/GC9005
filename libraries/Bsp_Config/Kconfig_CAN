@@ -1,0 +1,675 @@
+menu "CAN Config"
+config BSP_CONFIG_CAN
+    bool "Config CAN"
+    default n
+if BSP_CONFIG_CAN
+
+	config BSP_CONFIG_CAN0
+	    bool "Config CAN0"
+	    default n
+    if BSP_CONFIG_CAN0
+		config BSP_CONFIG_CAN0_AUTO_BAUDRATE
+		    bool "Auto config timing by baudrate"
+		    default y
+    	if BSP_CONFIG_CAN0_AUTO_BAUDRATE
+    		choice
+		        prompt "Baudrate"
+		        default BSP_CONFIG_CAN0_BAUDRATE_10K
+		        
+		        config BSP_CONFIG_CAN0_BAUDRATE_10K
+		        bool "10K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_20K
+		        bool "20K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_40K
+		        bool "40K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_50K
+		        bool "50K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_80K
+		        bool "80K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_100K
+		        bool "100K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_125K
+		        bool "125K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_200K
+		        bool "200K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_250K
+		        bool "250K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_400K
+		        bool "400K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_500K
+		        bool "500K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_800K
+		        bool "800K"
+		        config BSP_CONFIG_CAN0_BAUDRATE_1000K
+		        bool "1000K"
+    		endchoice
+    	endif
+    	if !BSP_CONFIG_CAN0_AUTO_BAUDRATE
+			menu "Bit Timings Parameters"
+				config BSP_CONFIG_CAN0_SAM_CLASS_A_B
+					bool "This is recommended for low/medium speed buses (class A or B)"
+					default n
+				config BSP_CONFIG_CAN0_PRES
+					int "Prescaler (for Time Quantum)"
+					range 1 64
+					default 1
+				
+				choice
+			        prompt "the frequency at the external CLKOUT pin"
+			        default BSP_CONFIG_CAN0_CLKOUT_FREQ_OFF
+			        
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_OFF
+				    	bool "OFF"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_2
+				    	bool "fosc/2"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_4
+				    	bool "fosc/4"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_6
+				    	bool "fosc/6"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_8
+				    	bool "fosc/8"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_10
+				    	bool "fosc/10"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_12
+				    	bool "fosc/12"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_14
+				    	bool "fosc/14"
+					config BSP_CONFIG_CAN0_CLKOUT_FREQ_DIV_1
+				    	bool "fosc"
+				endchoice
+				
+				choice
+			        prompt "Time Quanta in Bit Segment 1"
+			        default BSP_CONFIG_CAN0_BIT_SEG1_1T
+			        
+					config BSP_CONFIG_CAN0_BIT_SEG1_1T
+				    	bool "1 Time"
+					config BSP_CONFIG_CAN0_BIT_SEG1_2T
+				    	bool "2 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_3T
+				    	bool "3 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_4T
+				    	bool "4 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_5T
+				    	bool "5 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_6T
+				    	bool "6 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_7T
+				    	bool "7 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_8T
+				    	bool "8 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_9T
+				    	bool "9 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_10T
+				    	bool "10 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_11T
+				    	bool "11 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_12T
+				    	bool "12 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_13T
+				    	bool "13 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_14T
+				    	bool "14 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_15T
+				    	bool "15 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG1_16T
+				    	bool "16 Times"
+				endchoice
+				
+				choice
+			        prompt "Time Quanta in Bit Segment 2"
+			        default BSP_CONFIG_CAN0_BIT_SEG2_1T
+			        
+					config BSP_CONFIG_CAN0_BIT_SEG2_1T
+				    	bool "1 Time"
+					config BSP_CONFIG_CAN0_BIT_SEG2_2T
+				    	bool "2 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG2_3T
+				    	bool "3 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG2_4T
+				    	bool "4 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG2_5T
+				    	bool "5 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG2_6T
+				    	bool "6 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG2_7T
+				    	bool "7 Times"
+					config BSP_CONFIG_CAN0_BIT_SEG2_8T
+				    	bool "8 Times"
+				endchoice
+				
+				choice
+			        prompt "ReSynchronization Jump Width"
+			        default BSP_CONFIG_CAN0_RESYNC_JUMP_WIDTH_1T
+			        
+					config BSP_CONFIG_CAN0_RESYNC_JUMP_WIDTH_1T
+				    	bool "1 Time"
+					config BSP_CONFIG_CAN0_RESYNC_JUMP_WIDTH_2T
+				    	bool "2 Times"
+					config BSP_CONFIG_CAN0_RESYNC_JUMP_WIDTH_3T
+				    	bool "3 Times"
+					config BSP_CONFIG_CAN0_RESYNC_JUMP_WIDTH_4T
+				    	bool "4 Times"
+				endchoice
+			endmenu
+			menu "Basic Parameters"
+				config BSP_CONFIG_CAN0_TTCM
+			    	bool "Time Triggered Communication Mode"
+			    	default n
+				config BSP_CONFIG_CAN0_ABOM
+			    	bool "Automatic Bus-Off Management"
+			    	default n
+				config BSP_CONFIG_CAN0_AWUM
+			    	bool "Automatic Wake-Up Mode"
+			    	default n
+				config BSP_CONFIG_CAN0_AUTO_RX
+			    	bool "Automatic Retransmission"
+			    	default n
+				config BSP_CONFIG_CAN0_RF_LOCK
+			    	bool "Receive Fifo Locked Mode"
+			    	default n
+				config BSP_CONFIG_CAN0_TF_PRI
+			    	bool "Transmit Fifo Priority"
+			    	default n
+			endmenu
+		endif
+		menu "Advanced Parameters"
+			choice
+		        prompt "Test Mode"
+		        default BSP_CONFIG_CAN0_MODE_NORMAL
+		        
+				config BSP_CONFIG_CAN0_MODE_NORMAL
+			    	bool "Normal"
+				config BSP_CONFIG_CAN0_MODE_LOOPBACK
+			    	bool "Loopback"
+				config BSP_CONFIG_CAN0_MODE_SILENT
+			    	bool "Silent"
+				config BSP_CONFIG_CAN0_MODE_LOOP_WITH_SILENT
+			    	bool "Loopback combined with Silent"
+			endchoice
+		endmenu
+		menu "GPIO Settings"
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_CAN0_PIN_GROUP_PC28_PC29
+		        
+				config BSP_CONFIG_CAN0_PIN_GROUP_PC28_PC29
+			    	bool "PC28 and PC29"
+				config BSP_CONFIG_CAN0_PIN_GROUP_PC0_PC1
+			    	bool "PC0 and PC1"
+			endchoice
+			
+			if BSP_CONFIG_CAN0_PIN_GROUP_PC28_PC29
+				menu "PC28"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC28_CAN0_RX
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC28_CAN0_RX
+				    	bool "CAN0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC28_OUT_LVL_NA
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC28_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC28_MODE
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC28_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC28_PP
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC28_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC28_MAX_SPEED
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC28_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PC29"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC29_CAN0_TX
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC29_CAN0_TX
+				    	bool "CAN0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC29_OUT_LVL_NA
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC29_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC29_MODE
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC29_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC29_PP
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC29_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC29_MAX_SPEED
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC29_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			
+			if BSP_CONFIG_CAN0_PIN_GROUP_PC0_PC1
+				menu "PC0"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC0_CAN0_RX
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC0_CAN0_RX
+				    	bool "CAN0_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC0_OUT_LVL_NA
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC0_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC0_MODE
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC0_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC0_PP
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC0_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC0_MAX_SPEED
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC0_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PC1"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC1_CAN0_TX
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC1_CAN0_TX
+				    	bool "CAN0_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC1_OUT_LVL_NA
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC1_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC1_MODE
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC1_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC1_PP
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC1_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN0_PIN_GROUP_PC1_MAX_SPEED
+					config BSP_CONFIG_CAN0_PIN_GROUP_PC1_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+		endmenu
+	endif
+	
+	
+	
+	config BSP_CONFIG_CAN1
+	    bool "Config CAN1"
+	    default n
+    if BSP_CONFIG_CAN1
+		config BSP_CONFIG_CAN1_AUTO_BAUDRATE
+		    bool "Auto config timing by baudrate"
+		    default y
+    	if BSP_CONFIG_CAN1_AUTO_BAUDRATE
+    		choice
+		        prompt "Baudrate"
+		        default BSP_CONFIG_CAN1_BAUDRATE_10K
+		        
+		        config BSP_CONFIG_CAN1_BAUDRATE_10K
+		        bool "10K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_20K
+		        bool "20K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_40K
+		        bool "40K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_50K
+		        bool "50K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_80K
+		        bool "80K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_100K
+		        bool "100K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_125K
+		        bool "125K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_200K
+		        bool "200K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_250K
+		        bool "250K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_400K
+		        bool "400K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_500K
+		        bool "500K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_800K
+		        bool "800K"
+		        config BSP_CONFIG_CAN1_BAUDRATE_1000K
+		        bool "1000K"
+    		endchoice
+    	endif
+    	if !BSP_CONFIG_CAN1_AUTO_BAUDRATE
+			menu "Bit Timings Parameters"
+				config BSP_CONFIG_CAN1_SAM_CLASS_A_B
+					bool "This is recommended for low/medium speed buses (class A or B)"
+					default n
+				config BSP_CONFIG_CAN1_PRES
+					int "Prescaler (for Time Quantum)"
+					range 1 64
+					default 1
+				
+				choice
+			        prompt "the frequency at the external CLKOUT pin"
+			        default BSP_CONFIG_CAN1_CLKOUT_FREQ_OFF
+			        
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_OFF
+				    	bool "OFF"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_2
+				    	bool "fosc/2"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_4
+				    	bool "fosc/4"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_6
+				    	bool "fosc/6"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_8
+				    	bool "fosc/8"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_10
+				    	bool "fosc/10"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_12
+				    	bool "fosc/12"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_14
+				    	bool "fosc/14"
+					config BSP_CONFIG_CAN1_CLKOUT_FREQ_DIV_1
+				    	bool "fosc"
+				endchoice
+				
+				choice
+			        prompt "Time Quanta in Bit Segment 1"
+			        default BSP_CONFIG_CAN1_BIT_SEG1_1T
+			        
+					config BSP_CONFIG_CAN1_BIT_SEG1_1T
+				    	bool "1 Time"
+					config BSP_CONFIG_CAN1_BIT_SEG1_2T
+				    	bool "2 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_3T
+				    	bool "3 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_4T
+				    	bool "4 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_5T
+				    	bool "5 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_6T
+				    	bool "6 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_7T
+				    	bool "7 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_8T
+				    	bool "8 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_9T
+				    	bool "9 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_10T
+				    	bool "10 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_11T
+				    	bool "11 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_12T
+				    	bool "12 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_13T
+				    	bool "13 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_14T
+				    	bool "14 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_15T
+				    	bool "15 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG1_16T
+				    	bool "16 Times"
+				endchoice
+				
+				choice
+			        prompt "Time Quanta in Bit Segment 2"
+			        default BSP_CONFIG_CAN1_BIT_SEG2_1T
+			        
+					config BSP_CONFIG_CAN1_BIT_SEG2_1T
+				    	bool "1 Time"
+					config BSP_CONFIG_CAN1_BIT_SEG2_2T
+				    	bool "2 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG2_3T
+				    	bool "3 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG2_4T
+				    	bool "4 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG2_5T
+				    	bool "5 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG2_6T
+				    	bool "6 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG2_7T
+				    	bool "7 Times"
+					config BSP_CONFIG_CAN1_BIT_SEG2_8T
+				    	bool "8 Times"
+				endchoice
+				
+				choice
+			        prompt "ReSynchronization Jump Width"
+			        default BSP_CONFIG_CAN1_RESYNC_JUMP_WIDTH_1T
+			        
+					config BSP_CONFIG_CAN1_RESYNC_JUMP_WIDTH_1T
+				    	bool "1 Time"
+					config BSP_CONFIG_CAN1_RESYNC_JUMP_WIDTH_2T
+				    	bool "2 Times"
+					config BSP_CONFIG_CAN1_RESYNC_JUMP_WIDTH_3T
+				    	bool "3 Times"
+					config BSP_CONFIG_CAN1_RESYNC_JUMP_WIDTH_4T
+				    	bool "4 Times"
+				endchoice
+			endmenu
+			menu "Basic Parameters"
+				config BSP_CONFIG_CAN1_TTCM
+			    	bool "Time Triggered Communication Mode"
+			    	default n
+				config BSP_CONFIG_CAN1_ABOM
+			    	bool "Automatic Bus-Off Management"
+			    	default n
+				config BSP_CONFIG_CAN1_AWUM
+			    	bool "Automatic Wake-Up Mode"
+			    	default n
+				config BSP_CONFIG_CAN1_AUTO_RX
+			    	bool "Automatic Retransmission"
+			    	default n
+				config BSP_CONFIG_CAN1_RF_LOCK
+			    	bool "Receive Fifo Locked Mode"
+			    	default n
+				config BSP_CONFIG_CAN1_TF_PRI
+			    	bool "Transmit Fifo Priority"
+			    	default n
+			endmenu
+		endif
+		menu "Advanced Parameters"
+			choice
+		        prompt "Test Mode"
+		        default BSP_CONFIG_CAN1_MODE_NORMAL
+		        
+				config BSP_CONFIG_CAN1_MODE_NORMAL
+			    	bool "Normal"
+				config BSP_CONFIG_CAN1_MODE_LOOPBACK
+			    	bool "Loopback"
+				config BSP_CONFIG_CAN1_MODE_SILENT
+			    	bool "Silent"
+				config BSP_CONFIG_CAN1_MODE_LOOP_WITH_SILENT
+			    	bool "Loopback combined with Silent"
+			endchoice
+		endmenu
+		
+		menu "GPIO Settings"
+			choice
+		        prompt "Pin group Select"
+		        default BSP_CONFIG_CAN1_PIN_GROUP_PC30_PC31
+		        
+				config BSP_CONFIG_CAN1_PIN_GROUP_PC30_PC31
+			    	bool "PC30 and PC31"
+				config BSP_CONFIG_CAN1_PIN_GROUP_PC2_PC3
+			    	bool "PC2 and PC3"
+			endchoice
+			
+			if BSP_CONFIG_CAN1_PIN_GROUP_PC30_PC31
+				menu "PC30"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC30_CAN1_RX
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC30_CAN1_RX
+				    	bool "CAN1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC30_OUT_LVL_NA
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC30_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC30_MODE
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC30_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC30_PP
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC30_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC30_MAX_SPEED
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC30_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PC31"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC31_CAN1_TX
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC31_CAN1_TX
+				    	bool "CAN1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC31_OUT_LVL_NA
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC31_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC31_MODE
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC31_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC31_PP
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC31_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC31_MAX_SPEED
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC31_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+			
+			if BSP_CONFIG_CAN1_PIN_GROUP_PC2_PC3
+				menu "PC2"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC2_CAN1_RX
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC2_CAN1_RX
+				    	bool "CAN1_RX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC2_OUT_LVL_NA
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC2_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC2_MODE
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC2_MODE
+				    	bool "Alternate Function Input"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC2_PP
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC2_PP
+				    	bool "No pull-up and no pull-down"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC2_MAX_SPEED
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC2_MAX_SPEED
+				    	bool "n/a"
+				endchoice
+				endmenu
+				menu "PC3"
+				choice
+			        prompt "Signal on Pin"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC3_CAN1_TX
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC3_CAN1_TX
+				    	bool "CAN1_TX"
+				endchoice
+				choice
+			        prompt "GPIO output level"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC3_OUT_LVL_NA
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC3_OUT_LVL_NA
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "GPIO mode"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC3_MODE
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC3_MODE
+				    	bool "Alternate Function Push Pull"
+				endchoice
+				choice
+			        prompt "GPIO Pull-up/Pull-down"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC3_PP
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC3_PP
+				    	bool "n/a"
+				endchoice
+				choice
+			        prompt "Maximum output speed"
+			        default BSP_CONFIG_CAN1_PIN_GROUP_PC3_MAX_SPEED
+					config BSP_CONFIG_CAN1_PIN_GROUP_PC3_MAX_SPEED
+				    	bool "High"
+				endchoice
+				endmenu
+			endif
+		endmenu
+		
+	endif
+	
+endif
+endmenu
+#CAN config end

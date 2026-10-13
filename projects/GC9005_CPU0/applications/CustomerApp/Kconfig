@@ -1,0 +1,16 @@
+
+    
+config CONFIG_USER_CUSTOMER_APP_ENABLE
+    bool "Enable Application customer app function entry"
+    default y
+    
+if CONFIG_USER_CUSTOMER_APP_ENABLE
+	config CustApp_THREAD_PRIORITY
+	    int "CustApp thread priority(0~31)"
+		range 0 31
+		default 3
+	config CustApp_THREAD_STACK_SIZE
+	    int "CustApp thread stack size(512~65536)"
+		range 512 65536
+		default 2048
+endif

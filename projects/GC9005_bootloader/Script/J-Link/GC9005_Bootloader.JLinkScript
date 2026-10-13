@@ -1,0 +1,16 @@
+
+
+int ResetTarget(void) {
+  Report("********************************************");
+  Report("ResetTarget for GC9005");
+  JLINK_ExecCommand("AppendToLogFile 1");
+
+  JTAG_ResetPin = 0;
+
+  JLINK_SYS_Sleep(100);
+  
+  JTAG_ResetPin = 1;
+
+  Report("********************************************");
+  return 0;
+}

@@ -1,0 +1,22 @@
+# for module compiling
+import os
+import sys
+import subprocess
+
+Import('RTT_ROOT')
+from building import *
+
+cwd = GetCurrentDir()
+
+# Auto-update download.jlink and .settings/*.rttlaunch from rtconfig.h
+_script = os.path.join(cwd, 'SCONS', 'update_flash_addr.py')
+subprocess.call([sys.executable, _script])
+objs = []
+list = os.listdir(cwd)
+
+for d in list:
+    path = os.path.join(cwd, d)
+    if os.path.isfile(os.path.join(path, 'SConscript')):
+        objs = objs + SConscript(os.path.join(d, 'SConscript'))
+
+Return('objs')

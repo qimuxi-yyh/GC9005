@@ -1,0 +1,30 @@
+# Kconfig file for FREERTOS
+menuconfig FREERTOS
+    bool "FREERTOS Configuration"
+    default n
+
+if FREERTOS
+	
+    menuconfig FREERTOS_DEVICE
+        bool "Enable FreeRTOS device mode"
+        default n
+
+    if FREERTOS_DEVICE
+        choice
+            prompt "Select FreeRTOS heap"
+            default PKG_FREERTOS_USING_MEMMANG_HEAP1
+            config PKG_FREERTOS_USING_MEMMANG_HEAP1
+                bool "PKG_FREERTOS_USING_MEMMANG_HEAP1"
+            config PKG_FREERTOS_USING_MEMMANG_HEAP2
+                bool "PKG_FREERTOS_USING_MEMMANG_HEAP2"
+            config PKG_FREERTOS_USING_MEMMANG_HEAP3
+                bool "PKG_FREERTOS_USING_MEMMANG_HEAP3"
+			config PKG_FREERTOS_USING_MEMMANG_HEAP4
+                bool "PKG_FREERTOS_USING_MEMMANG_HEAP4"
+            config PKG_FREERTOS_USING_MEMMANG_HEAP5
+                bool "PKG_FREERTOS_USING_MEMMANG_HEAP5"
+        endchoice
+
+       
+    endif
+endif

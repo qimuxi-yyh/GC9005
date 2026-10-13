@@ -1,0 +1,84 @@
+##############################################################################################
+##############################################################################################
+CC       = $(CROSS_PREFIX)gcc
+INC_PATH = $(INCLUDE)
+INC_PATH += -I$(shell pwd) \
+		    -I$(shell pwd)/include \
+		    -I$(shell pwd)/lib \
+		    -I$(shell pwd)/hgic_smac/umac \
+		    -I$(shell pwd)/hgic_smac/umac/app/src \
+			-I$(shell pwd)/hgic_smac/umac/app/src/utils \
+			-I$(shell pwd)/hgic_smac/umac/app/wpa_supplicant \
+		    -I$(shell pwd)/hgic_smac/umac/hgloop
+
+C_CFLAGS = $(CFLAGS) $(INC_PATH) -DHGIC_SMAC -DCONFIG_HGIC_UMAC
+
+##########################################################################
+#obj文件名前缀
+PREFIX = hgics
+
+#需要编译的源文件
+obj_src = hgic_smac/umac/app/src/ap/wps_hostapd.c \
+		hgic_smac/umac/app/src/ap/p2p_hostapd.c \
+		hgic_smac/umac/app/src/common/gas.c \
+		hgic_smac/umac/app/wpa_supplicant/gas_query.c \
+		hgic_smac/umac/app/wpa_supplicant/offchannel.c \
+		hgic_smac/umac/app/src/crypto/des-internal.c \
+		hgic_smac/umac/app/src/crypto/dh_group5.c \
+		hgic_smac/umac/app/src/crypto/aes-cbc.c \
+		hgic_smac/umac/app/src/crypto/dh_groups.c \
+		hgic_smac/umac/app/src/eapol_supp/eapol_supp_sm.c \
+		hgic_smac/umac/app/src/eap_peer/eap.c \
+		hgic_smac/umac/app/src/eap_peer/eap_methods.c \
+		hgic_smac/umac/app/src/crypto/sha384-internal.c \
+		hgic_smac/umac/app/src/crypto/sha512-internal.c \
+		hgic_smac/umac/app/src/crypto/tls_internal.c \
+		hgic_smac/umac/app/src/crypto/crypto_internal-modexp.c \
+		hgic_smac/umac/app/src/rsn_supp/pmksa_cache.c \
+		hgic_smac/umac/app/src/rsn_supp/preauth.c \
+		hgic_smac/umac/app/src/utils/ip_addr.c \
+		hgic_smac/umac/app/src/utils/base64.c \
+		hgic_smac/umac/app/src/utils/uuid.c \
+		hgic_smac/umac/app/src/p2p/p2p.c \
+		hgic_smac/umac/app/src/p2p/p2p_parse.c \
+		hgic_smac/umac/app/src/p2p/p2p_utils.c \
+		hgic_smac/umac/app/src/p2p/p2p_group.c \
+		hgic_smac/umac/app/src/p2p/p2p_go_neg.c \
+		hgic_smac/umac/app/src/p2p/p2p_sd.c \
+		hgic_smac/umac/app/src/p2p/p2p_pd.c \
+		hgic_smac/umac/app/src/p2p/p2p_invitation.c \
+		hgic_smac/umac/app/src/p2p/p2p_dev_disc.c \
+		hgic_smac/umac/app/src/p2p/p2p_build.c \
+		hgic_smac/umac/app/src/wps/wps.c \
+		hgic_smac/umac/app/src/wps/wps_common.c \
+		hgic_smac/umac/app/src/wps/wps_registrar.c \
+		hgic_smac/umac/app/src/wps/wps_attr_parse.c \
+		hgic_smac/umac/app/src/wps/wps_attr_build.c \
+		hgic_smac/umac/app/src/wps/wps_attr_process.c \
+		hgic_smac/umac/app/src/wps/wps_dev_attr.c \
+		hgic_smac/umac/app/src/wps/wps_enrollee.c \
+		hgic_smac/umac/app/src/tls/bignum.c \
+		hgic_smac/umac/app/src/eap_peer/eap_wsc.c \
+		hgic_smac/umac/app/src/eap_common/eap_wsc_common.c \
+		hgic_smac/umac/app/src/eap_server/eap_server_wsc.c \
+		hgic_smac/umac/app/wpa_supplicant/ap.c \
+		hgic_smac/umac/app/wpa_supplicant/wps_supplicant.c \
+		hgic_smac/umac/app/wpa_supplicant/p2p_supplicant.c \
+		hgic_smac/umac/app/wpa_supplicant/p2p_supplicant_sd.c \
+		hgic_smac/umac/app/wpa_supplicant/wifi_display.c \
+
+##############################################################################
+obj_list = $(patsubst %.c, %.o, $(obj_src))
+
+#build rule
+.PHONY: all OBJS
+
+all: OBJS
+
+OBJS: $(obj_list)
+	echo $(obj_list) > app_p2p.list
+
+%.o:%.c
+	echo "$@ $<"
+	$(CC) -c -g $(C_CFLAGS) -o $@ $<
+

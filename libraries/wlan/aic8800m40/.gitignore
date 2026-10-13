@@ -1,0 +1,13 @@
+# Eclipse Project Files
+.cproject
+.project
+.pydevproject
+
+# Vim Swap Files
+*.swp
+*~
+
+# Misc
+*.bak
+*.cvsignore
+/[Ss][Ii]/

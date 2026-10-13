@@ -1,0 +1,23 @@
+from building import *
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd,cwd+'/app',cwd+'/GClib/inc',cwd+'/HUDDraw',cwd+'/itm/adapt',cwd+'/itm/core',cwd+'/MiddleWare',cwd+'/ParseParameter',cwd+'/SBBatchDraw',cwd+'/sbm/adapt',cwd+'/sbm/core',cwd+'/Touch']
+
+src     = Glob('app/*.c')
+src     += Glob('app/*.cpp')
+src     += Glob('GClib/src/*.c')
+src     += Glob('HUDDraw/*.c')
+src     += Glob('itm/core/*.c')
+src     += Glob('MiddleWare/*.c')
+src     += Glob('ParseParameter/*.c')
+src     += Glob('SBBatchDraw/*.c')
+src     += Glob('sbm/core/*.c')
+src     += Glob('Touch/*.cpp')
+src     += Glob('Touch/*.c')
+SrcRemove(src, ['GClib/src/texture_flash.c'])
+CPPPATH = inc
+
+group = DefineGroup('APP_ahmi', src, depend = [''],  CPPPATH = CPPPATH)
+
+Return('group')

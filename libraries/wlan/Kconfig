@@ -1,0 +1,106 @@
+
+#menu "Wlan Library Config"
+	
+	config WLAN_LIBRARY_ENABLE
+	    bool "Enable Wlan Library"
+	    default n
+	  
+	if WLAN_LIBRARY_ENABLE  
+		menuconfig LIB_WLAN_USING_AUTO_START
+			bool "Wlan config automatic start"
+			default y
+		if LIB_WLAN_USING_AUTO_START
+		    choice
+		        prompt "Select wlan mode"
+		        default CONFIG_WLAN_MODE_STA
+		        config CONFIG_WLAN_MODE_STA
+		            bool "STA"
+		        config CONFIG_WLAN_MODE_AP
+		            bool "AP"
+		        config CONFIG_WLAN_MODE_P2P
+		            bool "P2P"
+		    endchoice
+		    if CONFIG_WLAN_MODE_AP || CONFIG_WLAN_MODE_P2P
+			    choice
+			        prompt "Select sercurity type"
+			        default CONFIG_WLAN_SERCURITY_TYPE_WPA2
+			        
+			        config CONFIG_WLAN_SERCURITY_TYPE_NONE
+			            bool "NONE"
+			        config CONFIG_WLAN_SERCURITY_TYPE_WEP
+			            bool "WEP"
+			        config CONFIG_WLAN_SERCURITY_TYPE_WPA
+			            bool "WPA"
+			        config CONFIG_WLAN_SERCURITY_TYPE_WPA_WPA2
+			            bool "WPA_WPA2"
+			        config CONFIG_WLAN_SERCURITY_TYPE_WPA2
+			            bool "WPA2"
+			        config CONFIG_WLAN_SERCURITY_TYPE_WPA2_WPA3
+			            bool "WPA2_WPA3"
+			        config CONFIG_WLAN_SERCURITY_TYPE_WPA3
+			            bool "WPA3"
+			    endchoice
+			    choice
+			        prompt "Select wlan ssid mode"
+			        default CONFIG_WLAN_SSID_AUTO
+			        config CONFIG_WLAN_SSID_AUTO
+			            bool "Automatic generation(module+mode+chip uuid eg:XXX-AP18BR320B)"
+			        config CONFIG_WLAN_SSID_USER
+			            bool "User set"
+			    endchoice
+			    if CONFIG_WLAN_SSID_USER
+				    config CONFIG_WLAN_SSID
+				        string "ssid"
+				        default "SXW-AP"
+			    endif
+			    if !CONFIG_WLAN_SERCURITY_TYPE_NONE
+				    config CONFIG_WLAN_PSWD
+			        	string "password"
+				        default "12345678"
+		        endif
+			    choice
+			        prompt "Select work frequency"
+			        default CONFIG_WLAN_WORK_5G
+			        config CONFIG_WLAN_WORK_2G4
+			            bool "2.4G"
+			        config CONFIG_WLAN_WORK_5G
+			            bool "5G"
+			    endchoice
+		    endif
+		endif
+		
+		choice
+	        prompt "Select Wlan Library"
+	        default LIB_WLAN_USING_HUGEIC
+	        
+			config LIB_WLAN_USING_HUGEIC
+		    	bool "TXW901"
+			config LIB_WLAN_USING_AIC8800M40
+		    	bool "AIC8800M40"
+			config LIB_WLAN_USING_AIC8800D40
+		    	bool "AIC8800D40L"
+		    	select PKG_USING_MBEDTLS
+			config LIB_WLAN_USING_FEASYCOM
+		    	bool "AIC8800D80"
+		endchoice
+	    
+		choice
+	        prompt "Select Firmware storage mode"
+	        default LIB_WLAN_FW_SEL_RAM
+	        
+			config LIB_WLAN_FW_SEL_FLASH
+		    	bool "Flash"
+			config LIB_WLAN_FW_SEL_RAM
+		    	bool "RAM"
+			config LIB_WLAN_FW_SEL_NULL
+		    	bool "NULL"
+		endchoice
+		
+		source "$LIB_DIR/wlan/hugeic/Kconfig"
+		source "$LIB_DIR/wlan/fsc/Kconfig"
+		source "$LIB_DIR/wlan/aic8800m40/Kconfig"
+		source "$LIB_DIR/wlan/aic8800d40/Kconfig"
+		source "$LIB_DIR/wlan/socket_sample/Kconfig"
+	endif
+
+#endmenu

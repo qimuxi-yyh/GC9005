@@ -1,0 +1,5 @@
+*.pyc
+*.dblite
+build
+Debug
+pkgs_error.json

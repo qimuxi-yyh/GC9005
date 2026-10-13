@@ -1,0 +1,14 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd = GetCurrentDir()
+inc = [cwd]
+
+src = Glob('*.c')
+
+CPPPATH = inc
+
+group = DefineGroup('Source_SDCard', src, depend = [''], CPPPATH = CPPPATH)
+
+Return('group')

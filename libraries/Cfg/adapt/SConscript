@@ -1,0 +1,12 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd]
+src     = Glob('*.c')
+CPPPATH = inc
+
+group = DefineGroup('CFG_ADAPT', src, depend = ['RT_USING_CFG'], CPPPATH = CPPPATH)
+
+Return('group')

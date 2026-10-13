@@ -1,0 +1,78 @@
+##############################################################################################
+##############################################################################################
+CC       = $(CROSS_PREFIX)gcc
+INC_PATH = $(INCLUDE)
+INC_PATH += -I$(shell pwd) \
+		    -I$(shell pwd)/include \
+		    -I$(shell pwd)/lib \
+		    -I$(shell pwd)/hgic_smac/umac \
+		    -I$(shell pwd)/hgic_smac/umac/app/src \
+			-I$(shell pwd)/hgic_smac/umac/app/src/utils \
+			-I$(shell pwd)/hgic_smac/umac/app/wpa_supplicant \
+		    -I$(shell pwd)/hgic_smac/umac/hgloop
+
+C_CFLAGS = $(CFLAGS) $(INC_PATH) -DHGIC_SMAC -DCONFIG_HGIC_UMAC
+
+##########################################################################
+#obj文件名前缀
+PREFIX = hgics
+
+#需要编译的源文件
+obj_src = hgic_smac/umac/cfg80211/core.c \
+		hgic_smac/umac/cfg80211/ap.c \
+		hgic_smac/umac/cfg80211/chan.c \
+		hgic_smac/umac/cfg80211/ibss.c \
+		hgic_smac/umac/cfg80211/mesh.c \
+		hgic_smac/umac/cfg80211/mlme.c \
+		hgic_smac/umac/cfg80211/nl80211.c \
+		hgic_smac/umac/cfg80211/scan.c \
+		hgic_smac/umac/cfg80211/util.c \
+		hgic_smac/umac/cfg80211/reg.c \
+		hgic_smac/umac/cfg80211/pmsr.c \
+		hgic_smac/umac/hglink/hglink.c \
+		hgic_smac/umac/hglink/nlattr.c \
+		hgic_smac/umac/hgloop/hgloop.c \
+		hgic_smac/umac/mac80211/cfg.c \
+		hgic_smac/umac/mac80211/chan.c \
+		hgic_smac/umac/mac80211/he.c \
+		hgic_smac/umac/mac80211/ht.c \
+		hgic_smac/umac/mac80211/iface.c \
+		hgic_smac/umac/mac80211/main.c \
+		hgic_smac/umac/mac80211/mlme.c \
+		hgic_smac/umac/mac80211/rx.c \
+		hgic_smac/umac/mac80211/sta_info.c \
+		hgic_smac/umac/mac80211/status.c \
+		hgic_smac/umac/mac80211/tx.c \
+		hgic_smac/umac/mac80211/util.c \
+		hgic_smac/umac/mac80211/vht.c \
+		hgic_smac/umac/mac80211/wme.c \
+		hgic_smac/umac/mac80211/scan.c \
+		hgic_smac/umac/mac80211/driver-ops.c \
+		hgic_smac/umac/mac80211/key.c \
+		hgic_smac/umac/mac80211/offchannel.c \
+		hgic_smac/umac/mac80211/tdls.c \
+		hgic_smac/umac/mac80211/agg-rx.c \
+		hgic_smac/umac/mac80211/agg-tx.c \
+		hgic_smac/umac/mac80211/ibss.c \
+		hgic_smac/umac/mac80211/ocb.c \
+		hgic_smac/umac/mac80211/spectmgmt.c \
+		hgic_smac/umac/mac80211/s1g.c \
+		hgic_smac/umac/mac80211/wbnat.c \
+		hgic_smac/umac/mac80211/wbnat_arp.c \
+		hgic_smac/umac/mac80211/wbnat_ip.c \
+
+##############################################################################
+obj_list = $(patsubst %.c, %.o, $(obj_src))
+
+#build rule
+.PHONY: all OBJS
+
+all: OBJS
+
+OBJS: $(obj_list)
+	echo $(obj_list) > mac80211.list
+
+%.o:%.c
+	echo "$@ $<"
+	$(CC) -c -g $(C_CFLAGS) -o $@ $<
+

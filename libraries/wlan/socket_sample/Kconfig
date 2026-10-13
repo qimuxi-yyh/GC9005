@@ -1,0 +1,8 @@
+	    	
+menu "Standard socket test cases"
+	
+	config LIB_STANDARD_SOCKET_TEST_CASE
+		bool "enable test sample features"
+		default n
+		
+endmenu

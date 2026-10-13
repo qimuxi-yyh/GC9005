@@ -1,0 +1,26 @@
+    
+#config LIB_WLAN_USING_FEASYCOM
+#    bool "Enable FeasyCOM WiFi Driver"
+#    default n
+    
+if LIB_WLAN_USING_FEASYCOM
+	menu "FeasyCOM BW3583 Module Driver Config"
+    	choice
+	        prompt "FeasyCOM WiFi Driver Interface"
+	        default LIB_USING_WIFI_FEASYCOM_SDIO
+	        
+			config LIB_USING_WIFI_FEASYCOM_SDIO
+		    	bool "FeasyCOM WiFi Driver for SDIO"
+			
+    	endchoice
+		choice
+	        prompt "FeasyCOM SDIO Device product ID"
+	        default FEASYCOM_SDIO_DEVICE_ID_AIC8800D80
+			
+			config FEASYCOM_SDIO_DEVICE_ID_AIC8800D80
+		    	bool "Device product AIC8800D80"
+			
+		endchoice
+    endmenu
+endif
+	

@@ -1,0 +1,14 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd = GetCurrentDir()
+inc = [cwd]
+
+src = Glob('*.cpp')
+
+CPPPATH = inc
+
+group = DefineGroup('Com_gziplib', src, depend = ['RT_USING_GZIPLIB'], CPPPATH = CPPPATH)
+
+Return('group')

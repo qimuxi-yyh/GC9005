@@ -1,0 +1,1051 @@
+//#include "CPU1_CMSDK_CM0.h"
+#include "gc90x_cache.h"
+#include "gc90x_display.h"
+#include "gc90x_ahmi.h"
+#include "DrawProgramBar.h"
+#include "string.h"
+#include "em_ct.h"
+#include "upgrade_c1.h"
+
+
+const unsigned char ASCII_8X16_array[]={
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0F,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x78,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x0F,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x78,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x7F,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x1E,0x3F,0x3F,0x3F,0x3F,0x1E,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x7F,0x7F,0x61,0x41,0x41,0x41,0x41,0x61,0x7F,0x7F,0x7F,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x01,0x03,0x02,0x02,0x04,0x38,0x44,0x44,0x44,0x44,0x38,0x00,0x00,0x00,
+0x1C,0x22,0x22,0x22,0x22,0x1C,0x08,0x08,0x7F,0x08,0x08,0x08,0x08,0x08,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x01,0x0F,0x1C,0x13,0x1F,0x18,0x10,0x10,0x10,0x11,0x13,0x72,0x60,0x00,0x00,
+0x08,0x08,0x49,0x3E,0x36,0x22,0x22,0x63,0x22,0x22,0x36,0x3E,0x49,0x08,0x08,0x00,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x7F,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x00,
+0x00,0x01,0x03,0x07,0x0F,0x1F,0x3F,0x7F,0x3F,0x0F,0x07,0x03,0x01,0x00,0x00,0x00,
+0x08,0x1C,0x2C,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x1C,0x08,0x00,0x00,
+0x14,0x14,0x14,0x14,0x14,0x14,0x14,0x14,0x14,0x00,0x14,0x14,0x00,0x00,0x00,0x00,
+0x1F,0x25,0x45,0x45,0x45,0x25,0x1D,0x05,0x05,0x05,0x05,0x05,0x05,0x05,0x00,0x00,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x7F,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x7F,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x78,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x00,
+0x08,0x18,0x1C,0x2A,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x00,0x00,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x0F,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x00,
+0x00,0x00,0x00,0x00,0x00,0x04,0x02,0x7F,0x02,0x04,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x10,0x20,0x7F,0x20,0x10,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x00,0x00,0x0C,0x0C,0x00,0x00,0x00,
+0x0A,0x14,0x14,0x28,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x0A,0x0A,0x0A,0x3F,0x0A,0x1E,0x14,0x3F,0x14,0x14,0x14,0x00,0x00,0x00,
+0x00,0x08,0x1C,0x2A,0x2A,0x28,0x18,0x0C,0x0A,0x0A,0x2A,0x2A,0x1C,0x08,0x08,0x00,
+0x00,0x00,0x22,0x52,0x54,0x54,0x58,0x2A,0x0D,0x15,0x15,0x25,0x22,0x00,0x00,0x00,
+0x00,0x00,0x10,0x28,0x28,0x28,0x30,0x5E,0x54,0x54,0x4C,0x44,0x3B,0x00,0x00,0x00,
+0x30,0x30,0x10,0x60,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x01,0x02,0x04,0x04,0x08,0x08,0x08,0x08,0x08,0x08,0x04,0x04,0x02,0x01,0x00,0x00,
+0x20,0x10,0x08,0x08,0x04,0x04,0x04,0x04,0x04,0x04,0x08,0x08,0x10,0x20,0x00,0x00,
+0x00,0x00,0x00,0x08,0x08,0x6B,0x1C,0x1C,0x6B,0x08,0x08,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x08,0x08,0x08,0x08,0x7F,0x08,0x08,0x08,0x08,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x30,0x30,0x10,0x60,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x7F,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x30,0x30,0x00,0x00,0x00,
+0x00,0x01,0x02,0x02,0x02,0x04,0x04,0x08,0x08,0x08,0x10,0x10,0x20,0x20,0x00,0x00,
+0x00,0x00,0x0C,0x12,0x21,0x21,0x21,0x21,0x21,0x21,0x21,0x12,0x0C,0x00,0x00,0x00,
+0x00,0x00,0x08,0x38,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x3E,0x00,0x00,0x00,
+0x00,0x00,0x1E,0x21,0x21,0x21,0x02,0x02,0x04,0x08,0x10,0x21,0x3F,0x00,0x00,0x00,
+0x00,0x00,0x1E,0x21,0x21,0x02,0x0C,0x02,0x01,0x01,0x21,0x22,0x1E,0x00,0x00,0x00,
+0x00,0x00,0x04,0x04,0x0C,0x14,0x14,0x24,0x24,0x3F,0x04,0x04,0x0F,0x00,0x00,0x00,
+0x00,0x00,0x3F,0x20,0x20,0x20,0x2E,0x31,0x01,0x01,0x21,0x21,0x1E,0x00,0x00,0x00,
+0x00,0x00,0x0E,0x12,0x20,0x20,0x2E,0x33,0x21,0x21,0x21,0x13,0x0E,0x00,0x00,0x00,
+0x00,0x00,0x3F,0x22,0x22,0x04,0x04,0x08,0x08,0x08,0x08,0x08,0x08,0x00,0x00,0x00,
+0x00,0x00,0x1E,0x33,0x21,0x21,0x12,0x1E,0x21,0x21,0x21,0x23,0x1E,0x00,0x00,0x00,
+0x00,0x00,0x1C,0x22,0x21,0x21,0x21,0x23,0x1D,0x01,0x02,0x12,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x0C,0x0C,0x00,0x00,0x00,0x00,0x0C,0x0C,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x08,0x00,0x00,0x00,0x00,0x00,0x08,0x08,0x10,0x00,
+0x00,0x00,0x01,0x02,0x04,0x08,0x10,0x20,0x10,0x08,0x04,0x02,0x01,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x7F,0x00,0x00,0x00,0x7F,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x20,0x10,0x08,0x04,0x02,0x01,0x02,0x04,0x08,0x10,0x20,0x00,0x00,0x00,
+0x00,0x00,0x1E,0x21,0x21,0x21,0x01,0x02,0x04,0x04,0x00,0x0C,0x0C,0x00,0x00,0x00,
+0x00,0x00,0x1C,0x22,0x2D,0x55,0x55,0x55,0x55,0x5A,0x21,0x22,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x08,0x08,0x14,0x14,0x14,0x14,0x3C,0x22,0x22,0x22,0x77,0x00,0x00,0x00,
+0x00,0x00,0x7E,0x21,0x21,0x22,0x3C,0x22,0x21,0x21,0x21,0x21,0x7E,0x00,0x00,0x00,
+0x00,0x00,0x1F,0x21,0x41,0x40,0x40,0x40,0x40,0x40,0x61,0x22,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x7C,0x22,0x23,0x21,0x21,0x21,0x21,0x21,0x23,0x22,0x7C,0x00,0x00,0x00,
+0x00,0x00,0x7E,0x21,0x24,0x24,0x3C,0x24,0x24,0x20,0x21,0x21,0x7E,0x00,0x00,0x00,
+0x00,0x00,0x7E,0x21,0x24,0x24,0x3C,0x24,0x24,0x20,0x20,0x20,0x70,0x00,0x00,0x00,
+0x00,0x00,0x1E,0x22,0x22,0x40,0x40,0x40,0x47,0x42,0x22,0x22,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x77,0x22,0x22,0x22,0x22,0x3E,0x22,0x22,0x22,0x22,0x77,0x00,0x00,0x00,
+0x00,0x00,0x3E,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x3E,0x00,0x00,0x00,
+0x00,0x00,0x1F,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x44,0x78,0x00,
+0x00,0x00,0x77,0x22,0x24,0x28,0x38,0x28,0x24,0x24,0x22,0x22,0x77,0x00,0x00,0x00,
+0x00,0x00,0x70,0x20,0x20,0x20,0x20,0x20,0x20,0x20,0x20,0x21,0x7F,0x00,0x00,0x00,
+0x00,0x00,0x77,0x36,0x36,0x36,0x36,0x2A,0x2A,0x2A,0x2A,0x2A,0x6B,0x00,0x00,0x00,
+0x00,0x00,0x77,0x32,0x32,0x2A,0x2A,0x2A,0x2A,0x26,0x26,0x26,0x72,0x00,0x00,0x00,
+0x00,0x00,0x1C,0x22,0x42,0x41,0x41,0x41,0x41,0x41,0x41,0x22,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x7E,0x23,0x21,0x21,0x23,0x3E,0x20,0x20,0x20,0x20,0x70,0x00,0x00,0x00,
+0x00,0x00,0x1C,0x22,0x41,0x41,0x41,0x41,0x41,0x59,0x66,0x26,0x1C,0x03,0x00,0x00,
+0x00,0x00,0x7C,0x22,0x22,0x22,0x3C,0x28,0x24,0x24,0x22,0x22,0x73,0x00,0x00,0x00,
+0x00,0x00,0x1F,0x31,0x21,0x20,0x10,0x0C,0x03,0x01,0x21,0x23,0x3E,0x00,0x00,0x00,
+0x00,0x00,0x7F,0x49,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x77,0x22,0x22,0x22,0x22,0x22,0x22,0x22,0x22,0x22,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x77,0x22,0x22,0x22,0x14,0x14,0x14,0x14,0x1C,0x08,0x08,0x00,0x00,0x00,
+0x00,0x10,0x6B,0x2A,0x2A,0x3A,0x3A,0x36,0x36,0x14,0x14,0x14,0x14,0x00,0x00,0x00,
+0x00,0x00,0x77,0x22,0x34,0x14,0x1C,0x08,0x0C,0x14,0x16,0x22,0x77,0x00,0x00,0x00,
+0x00,0x00,0x77,0x22,0x22,0x14,0x14,0x08,0x08,0x08,0x08,0x08,0x1C,0x00,0x00,0x00,
+0x00,0x00,0x1F,0x22,0x02,0x04,0x04,0x0C,0x08,0x08,0x10,0x11,0x3E,0x00,0x00,0x00,
+0x0F,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x0F,0x00,0x00,
+0x00,0x20,0x20,0x10,0x10,0x10,0x08,0x08,0x08,0x04,0x04,0x02,0x02,0x02,0x01,0x00,
+0x3C,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x04,0x3C,0x00,0x00,
+0x0C,0x12,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x7F,0x00,
+0x30,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x1E,0x22,0x0E,0x32,0x22,0x22,0x1F,0x00,0x00,0x00,
+0x00,0x00,0x60,0x20,0x20,0x20,0x2E,0x33,0x21,0x21,0x21,0x33,0x2E,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x0E,0x11,0x20,0x20,0x20,0x11,0x0E,0x00,0x00,0x00,
+0x00,0x00,0x03,0x01,0x01,0x01,0x1F,0x21,0x21,0x21,0x21,0x23,0x1D,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x1E,0x21,0x3F,0x20,0x20,0x21,0x1E,0x00,0x00,0x00,
+0x00,0x00,0x07,0x09,0x08,0x08,0x3E,0x08,0x08,0x08,0x08,0x08,0x3E,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x1F,0x22,0x22,0x1C,0x20,0x1E,0x21,0x21,0x1E,0x00,
+0x00,0x00,0x60,0x20,0x20,0x20,0x2E,0x31,0x21,0x21,0x21,0x21,0x73,0x00,0x00,0x00,
+0x00,0x00,0x18,0x18,0x00,0x00,0x38,0x08,0x08,0x08,0x08,0x08,0x3E,0x00,0x00,0x00,
+0x00,0x00,0x06,0x06,0x00,0x00,0x0E,0x02,0x02,0x02,0x02,0x02,0x02,0x22,0x3C,0x00,
+0x00,0x00,0x60,0x20,0x20,0x20,0x27,0x24,0x28,0x34,0x24,0x22,0x77,0x00,0x00,0x00,
+0x00,0x00,0x38,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x3E,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x7C,0x2A,0x2A,0x2A,0x2A,0x2A,0x6B,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x6E,0x31,0x21,0x21,0x21,0x21,0x73,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x1E,0x12,0x21,0x21,0x21,0x13,0x1E,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x6E,0x31,0x21,0x21,0x21,0x21,0x3E,0x20,0x70,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x1F,0x21,0x21,0x21,0x21,0x21,0x1F,0x01,0x03,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x77,0x19,0x10,0x10,0x10,0x10,0x7C,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x1E,0x22,0x20,0x1C,0x02,0x22,0x3C,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x08,0x08,0x3E,0x08,0x08,0x08,0x08,0x08,0x06,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x63,0x21,0x21,0x21,0x21,0x23,0x1D,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x73,0x21,0x12,0x12,0x14,0x08,0x08,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x10,0x7B,0x3A,0x3A,0x3A,0x14,0x14,0x14,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x37,0x12,0x0C,0x0C,0x0C,0x12,0x3B,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x73,0x21,0x12,0x12,0x14,0x0C,0x08,0x08,0x70,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x3F,0x22,0x04,0x08,0x08,0x11,0x3F,0x00,0x00,0x00,
+0x06,0x04,0x04,0x04,0x04,0x04,0x08,0x04,0x04,0x04,0x04,0x04,0x04,0x02,0x00,0x00,
+0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x08,0x00,
+0x18,0x08,0x08,0x08,0x08,0x08,0x04,0x08,0x08,0x08,0x08,0x08,0x08,0x10,0x00,0x00,
+0x24,0x23,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+
+};
+
+#define  AlphaBufferSize        512
+__attribute__((aligned(16))) unsigned char alphabufferForASCII[AlphaBufferSize] = {0};
+
+static SB_tstLongSB astLongSB;
+static SB_tstShortSB astShortSB[CONFIG_SHORT_SB_SIZE];
+static uint8_t au8UpgLineInfo[CONFIG_LINE_INFO_SIZE];
+static DRAW_tstDrawWorkBuf stDrawWorkbuf;
+static bool DRAW_bBackLightOn = FALSE;
+static uint32_t AHMIOutputRotation = DEGREE0;
+
+//filetype:  0->cpu0  1->texture  2->cpu1  3->product	4->calibration  5->HWConfig
+//optype:  0->verify file		1->erase	2->write	3->verify data  4->Upgrade OK
+void DrawProgressBar(uint32_t width, uint32_t height, uint32_t filetype, uint32_t optype, uint32_t value)
+{
+//	unsigned int* ptr = sourceBufferPtr;
+	int tmp;
+	char Str[40];
+	char progress[32];
+    int32_t res;
+	uint8_t * pFileName;
+    uint32_t strLen;
+    const char* space = "                    ";
+
+    if(stDrawWorkbuf.bInited != TRUE)
+    {
+        return;
+    }
+
+    if(((value * 100 / width) % CONFIG_UPG_STEP != 0) && (optype != 4))
+    {
+        return;
+    }
+    
+	/* no init ahmi core, return */
+	//if(*((uint32_t *)0x40104030) == 0)
+	if(*((uint32_t *)0x50005030) == 0)
+		return;
+	
+	if(filetype >= UPG_u8GetUpgFileTotalCount() || optype > 4)
+		return;
+
+    res = UPG_i32GetUpgFileName((uint8_t)filetype, &pFileName);
+    if(res != UPG_OK)
+    {
+        return;
+    }
+    
+	memset(Str, 0, sizeof(Str));
+
+    strLen = strlen((char*)pFileName);
+    if(strLen >= sizeof(Str))
+    {
+        return;
+    }
+    else if(strLen < 16) 
+    {
+        strcpy(Str, (const char*)pFileName);
+        strncpy(&Str[strLen], space, 16 - strLen);
+    }
+    
+      
+	switch(optype)
+	{
+		case 0:
+			strncat(Str, "VerifyFile   ", 12); 
+		break;
+		case 1:
+			strncat(Str, "Erase        ", 12); 
+		break;
+		case 2:
+			strncat(Str, "Write        ", 12); 
+		break;
+		case 3:
+			strncat(Str, "VerifyData   ", 12); 
+		break;
+        case 4:
+			strncat(Str, "Upgrade      OK     ", 18); 
+		break;
+		default:
+			
+		break;
+	}
+	
+
+	
+	sprintf(progress, "%3d%%", (value * 100 / width));
+    if(optype < 4)
+    {
+        strncat(Str, progress, 5);
+    }
+	
+	DRAW_vDrawString(filetype, 0, LINE_NUM_AUTO, 0x200, 0x200, (0 << 4), 0xffffff, (const char*)Str, TRUE);
+    
+    if(FALSE == DRAW_bBackLightOn)
+    {
+        DRAW_vBackLightOpen();
+        DRAW_bBackLightOn = TRUE;
+    }
+	
+}
+
+
+void DrawErrorBackground(uint32_t width, uint32_t height, uint8_t level, const uint8_t* pChar)
+{
+	int color;
+
+    if(stDrawWorkbuf.bInited != TRUE)
+    {
+        return;
+    }
+    
+	/* no init ahmi core, return */
+	if(*((uint32_t *)0x50005030) == 0)
+		return;
+	
+	/* Adjust the background according to the resolution */
+	switch(level)
+	{
+		case EM_enErrLevelWarning:
+			color = ErrorBackground_YELLOW;
+		break;
+		
+		case EM_enErrLevelSerious:
+			color = ErrorBackground_BLUE;
+		break;
+		
+		case EM_enErrLevelFatal:
+			color = ErrorBackground_RED;
+		break;
+		
+		default:
+			return;
+		break;
+	}
+
+    DRAW_vDrawString(NOT_UPG_FILE, 0, 16, 0x200, 0x200, (0 << 4), color, (const char*)pChar, TRUE);
+    
+    if(FALSE == DRAW_bBackLightOn)
+    {
+        DRAW_vBackLightOpen();
+        DRAW_bBackLightOn = TRUE;
+    }
+	
+}
+
+u8 changeBytePort(u8 input)
+{
+	u8 result = 0, i;
+
+	for(i = 0; i < 8; i++)
+	{
+		if(input & (1 << (7 - i)))
+		{
+			result |= (1 << i);
+		}
+	}
+
+	return result;
+}
+
+void add_to_bitarray(uint8_t *bitarr, int32_t num)//num means data to be inset
+{
+	bitarr[num >> 3] |= (1 << (num & 0x7));
+}
+
+void SetString(uint32_t screenwidth, uint32_t screenheight, uint16_t posX, uint16_t posY, uint16_t FontWidth, uint16_t FontHeight, uint32_t FontStartAddr, uint32_t FontCode, uint8_t type)
+{
+	int i = 0, j = 0, byteNumForLine = 0, currentLine = 0, currentLineByte = 0;
+	u8 result = 0, outputnum = 0, alignflag = 0;
+
+	if((screenwidth*screenheight/8) > AlphaBufferSize)
+		return;
+	
+	byteNumForLine = FontWidth / 8;
+	if(FontWidth % 8 != 0)
+	{
+		alignflag = 1;
+		byteNumForLine++;
+	}
+
+	for(i = 0; i < byteNumForLine*FontHeight; i++)
+	{
+		currentLine = i / byteNumForLine;
+		currentLineByte = i % byteNumForLine;
+
+		if((currentLineByte == byteNumForLine - 1) && (alignflag))
+		{
+			outputnum = FontWidth % 8;
+		}
+		else
+		{
+			outputnum = 8;
+		}
+		
+		if(type)
+		{
+			result = changeBytePort(*(uint8_t *)( FontStartAddr + FontCode*byteNumForLine*FontHeight + i));
+		}
+        else
+        {
+			result = changeBytePort(*(uint8_t *)(0xa0000000 + FontStartAddr + FontCode*byteNumForLine*FontHeight + i));
+		}
+		
+		for(j = 0; j < outputnum; j++)
+		{
+			if((result & (1 << j)) && ((posY + currentLine) < screenheight))
+			{
+				add_to_bitarray((uint8_t *)alphabufferForASCII, (posY + currentLine) * screenwidth + posX + 8*currentLineByte + j);
+			}
+		}
+	}
+}
+
+void ClearAllString(void)
+{
+    uint32_t i = 0;
+    for(i = 0; i < AlphaBufferSize; i++)
+    {
+        *((uint8_t *)alphabufferForASCII + i) = 0;
+    }
+//    memset((char*)alphabufferForASCII, 0, sizeof(alphabufferForASCII));
+    
+}
+
+void DisplayString(uint32_t screenwidth, uint32_t screenheight, uint16_t LineNo, uint8_t* pStrFontCode, uint16_t strFontCodeLen)
+{
+    uint32_t width,height,len,i;
+    
+    width = screenwidth;
+    height = screenheight;
+    
+    if (LineNo < height/16)
+    {
+        if (strFontCodeLen > width/8)
+        {
+            len = width/8;
+        }
+        else
+        {
+            len = strFontCodeLen;
+        }        
+        
+        for (i=0; i<len; i++)
+        {
+            SetString(screenwidth, screenheight, i*8, LineNo*16, 8, 16, (u32)(uint8_t*)ASCII_8X16_array, *(pStrFontCode+i), 1);
+        }
+    }
+}
+
+
+void DRAW_vBackLightInit(void)
+{
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    HAL_GPIO_StructInit(&GPIO_InitStruct);
+    
+    GPIO_InitStruct.Pin = SYN_GET_CTRL_BL_PIN;
+    HAL_GPIO_Init(SYN_GET_CTRL_BL_PORT, &GPIO_InitStruct);
+}
+
+
+void DRAW_vBackLightOpen(void)
+{
+    HAL_GPIO_WritePin(SYN_GET_CTRL_BL_PORT, SYN_GET_CTRL_BL_PIN, 1);
+}
+
+
+void DRAW_vBackLightClose(void)
+{
+    HAL_GPIO_WritePin(SYN_GET_CTRL_BL_PORT, SYN_GET_CTRL_BL_PIN, 0);
+}
+
+void ParseAHMIRotation(uint32_t rotation)
+{
+    if(rotation == 90)
+    {
+        SCREEN_WIDTH = (DISPLAY->CH0_PR3 & 0xFFFF0000) >> 16;
+        SCREEN_HEIGHT = (DISPLAY->CH0_PR1 & 0xFFFF0000) >> 16;
+        AHMIOutputRotation = DEGREE90;
+    }
+    else if(rotation == 180)
+    {
+        SCREEN_WIDTH = (DISPLAY->CH0_PR1 & 0xFFFF0000) >> 16;
+        SCREEN_HEIGHT = (DISPLAY->CH0_PR3 & 0xFFFF0000) >> 16;
+        AHMIOutputRotation = DEGREE180;
+    }
+    else if(rotation == 270)
+    {
+        SCREEN_WIDTH = (DISPLAY->CH0_PR3 & 0xFFFF0000) >> 16;
+        SCREEN_HEIGHT = (DISPLAY->CH0_PR1 & 0xFFFF0000) >> 16;
+        AHMIOutputRotation = DEGREE270;
+    }
+    else
+    {
+        SCREEN_WIDTH = (DISPLAY->CH0_PR1 & 0xFFFF0000) >> 16;
+        SCREEN_HEIGHT = (DISPLAY->CH0_PR3 & 0xFFFF0000) >> 16;
+        AHMIOutputRotation = DEGREE0;
+    }
+}
+
+void InitAHMI(uint32_t rotatePara)
+{
+	AHMI_InitTypeDef AHMI_InitStruct;
+	
+	ParseAHMIRotation(rotatePara);
+
+	AHMI_StructInit(&AHMI_InitStruct);
+	AHMI_InitStruct.OUTPUT_Rotation = AHMIOutputRotation;
+
+	Reset_AHMI();
+	
+	AHMI_ITConfig(IT_DC_RDOVER, ENABLE);
+	AHMI_ITConfig(IT_SB_ENF, ENABLE);
+	AHMI_ITConfig(IT_SB_RDOVER, ENABLE);
+	AHMI_ITConfig(IT_DRAW_DONE, ENABLE);
+	
+	AHMI_Init(&AHMI_InitStruct);
+	//AHMI_InterruptConfig(ENABLE);
+	//GPE_Cmd(ENABLE);
+	AHMI_SETCoreCallCount(CORE0,0);
+	AHMI_SETCoreCallCount(CORE1,0);
+//	AHMI_SetRot(DEGREE180);
+//	AHMI_TileBox(0x20, 0x20, 0x20, 0x20);
+//	AHMI_SetSBSize(256);
+//	AHMI_SetSBAdress(0x20000000);
+//	AHMI_SetFBAdress(0x20000000);
+//	AHMI_SetFSize(800, 480);
+//	AHMI_GETCoreCallCount(CORE0);
+//  DRAW_vBackLightInit();
+    DRAW_vInit();
+}
+
+
+
+void DRAW_vExe_First(void)
+{
+    uint32_t cnt = 0;
+    uint32_t tmpSourceBuff[] =
+    {
+        0x80008130, 0x00000000, 0x00000000, 0x00000000,
+        0x00000000, 0x00000000, 0x00000000, 0x00000000,
+        0x00000000, 0x00000000, 0x00000000, 0x00000000,
+        0x00000000, 0x00000000, 0x00000000, 0x00000000
+    };
+
+    uint32_t ahmi_dtbr_bak = AHMI->DTBR;
+    uint32_t ahmi_mer_bak = AHMI->MER;
+    AHMI->DTBR = 0;
+    AHMI->MER = 0;
+
+    memcpy((uint8_t *)SOURCEBUFFER_BASE_ADDR, tmpSourceBuff, 64);
+
+    DCache_Flush();
+
+    GPE_Cmd(ENABLE);
+
+    while( ((AHMI->STR & 0x1) == 1))
+    {
+        cnt += 1;
+        if((cnt & 0xFFFF) == 0)  //run normal, the cnt is 0x0945-0x0A83 when ahmi draw done
+        {
+            UPG_LOG(" ahmi timeout 00\r\n");
+            break;
+//            HAL_RCC_SoftwareReset();
+        }
+        else
+        {
+            __NOP();
+        }
+    }
+
+    cnt = 0;
+
+    while( ((AHMI->STR & 0x1) == 0))
+    {
+        cnt += 1;
+        if((cnt & 0xFFFF) == 0)  //run normal, the cnt is 0x0945-0x0A83 when ahmi draw done
+        {
+            UPG_LOG(" ahmi timeout 01\r\n");
+//            HAL_RCC_SoftwareReset();
+        }
+        else
+        {
+            __NOP();
+        }
+    }
+
+    AHMI->DTBR = ahmi_dtbr_bak;
+    AHMI->MER = ahmi_mer_bak;
+}
+
+void DRAW_vExe(void)
+{
+    uint32_t cnt = 0;
+    
+    DCache_Flush();
+
+    GPE_Cmd(ENABLE);
+
+    while( ((AHMI->STR & 0x1) == 1))
+    {
+        cnt += 1;
+        if((cnt & 0xFFFF) == 0)  //run normal, the cnt is 0x0945-0x0A83 when ahmi draw done
+        {
+            UPG_LOG(" ahmi timeout 02\r\n");
+            break;
+//            HAL_RCC_SoftwareReset();
+        }
+        else
+        {
+            __NOP();
+        }
+    }
+
+    cnt = 0;
+
+    while( ((AHMI->STR & 0x1) == 0))
+    {
+        cnt += 1;
+        if((cnt & 0xFFFF) == 0)  //run normal, the cnt is 0x0945-0x0A83 when ahmi draw done
+        {
+            UPG_LOG(" ahmi timeout 03\r\n");
+//            HAL_RCC_SoftwareReset();
+        }
+        else
+        {
+            __NOP();
+        }
+    }
+}
+
+
+void DRAW_vTest(void)
+{
+    int i, j, k, l;
+    while(1)
+    {
+        for(j = 0; j < 6; j++)
+        {
+            for(l = 0; l < 5; l++)
+            {
+                for(i = 0; i <= 800; i+= 20)
+                {
+                    DrawProgressBar(SYN_GET_DISPLAY_WIDTH, 0, j, l, i);
+                    for(k = 20000; k >0; k--);
+                }
+            }
+            
+       
+        }
+    }
+
+}
+
+
+/**
+  * @name       DRAW__vDrawInit
+  * @brief      Initialization for Drawing background and first Line
+  * @note       
+  * @param      startFontX: start Font X coordinate number(unit: 8pixel)
+  * @param      strColor: color used to draw string in Line0
+  * @param      pStr: string to display on Line0
+  * @retval     void
+  * @author     
+  * @date       2023-06-19
+  */
+void DRAW__vDrawInit(uint8_t startFontX, uint32_t strColor, const char* pStr)
+{
+    DRAW_vExe_First();
+    
+    ClearAllString();
+    /* Show Information at LINE 0 */
+	DisplayString(stDrawWorkbuf.u16StrTextureWidth, stDrawWorkbuf.u16StrTextureHeight, 0, (u8*)pStr, strlen(pStr));
+
+    /* Step1: Initialize background with force Rendering */
+    SB_vInitStructByPureColor_Force(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex], 0, 0, SYN_GET_DISPLAY_WIDTH, SYN_GET_DISPLAY_HEIGHT, CONFIG_BACKGROUND_COLOR);
+    stDrawWorkbuf.u8ShortSBIndex++;
+
+    /* Step2: create Font Texture */
+    SB_vInitStructByAlpha1_Noforce(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex],  
+                                    startFontX * FONT_WIDTH, 
+                                    0, 
+                                    stDrawWorkbuf.u16StrTextureWidth, 
+                                    stDrawWorkbuf.u16StrTextureHeight, 
+                                    (uint32_t)alphabufferForASCII + 0x60000000);    /* this address need distict between GC9002 and GC9005 */
+    stDrawWorkbuf.u8ShortSBIndex++;
+
+    /* Step3: Draw Font Texture on screen used the specified color */
+    SB_vInitStructByAlpha1_End(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex],  
+                                    startFontX * FONT_WIDTH, 
+                                    0, 
+                                    stDrawWorkbuf.u16StrTextureWidth, 
+                                    stDrawWorkbuf.u16StrTextureHeight, 
+                                    0xFF,
+                                    strColor);
+    stDrawWorkbuf.u8ShortSBIndex++;
+
+    AHMI_SetSBAdress((uint32_t)stDrawWorkbuf.pstShortSB, 0, stDrawWorkbuf.u8ShortSBIndex * sizeof(SB_tstShortSB) / sizeof(uint32_t));
+        
+	DRAW_vExe();
+
+    stDrawWorkbuf.u8CurLineNum++;
+}
+
+/**
+  * @name       DRAW_vInit
+  * @brief      Initialization function
+  * @note       
+  * @param      void
+  * @retval     void
+  * @author     
+  * @date       2023-06-19
+  */
+void DRAW_vInit(void)
+{
+    memset(&stDrawWorkbuf, 0, sizeof(DRAW_tstDrawWorkBuf));
+    memset(astShortSB, 0, sizeof(astShortSB));
+    memset(&astLongSB, 0, sizeof(astLongSB));
+    memset(au8UpgLineInfo, 0, sizeof(au8UpgLineInfo));
+    stDrawWorkbuf.u8ShortSBTotalNum = CONFIG_SHORT_SB_SIZE;
+    stDrawWorkbuf.u8UpgFileTotalNum = CONFIG_LINE_INFO_SIZE;
+    stDrawWorkbuf.pstShortSB = astShortSB;
+    stDrawWorkbuf.pstLongSB = &astLongSB;
+    stDrawWorkbuf.pu8UpgFileLineInfo = au8UpgLineInfo;
+    
+    stDrawWorkbuf.u32StrTextureAddr = (uint32_t)alphabufferForASCII;
+    stDrawWorkbuf.u16StrTextureWidth = CONFIG_STR_TEXTURE_WIDTH;
+    stDrawWorkbuf.u16StrTextureHeight = CONFIG_STR_TEXTURE_HEIGHT;
+
+    stDrawWorkbuf.u32FrameBufAddr = CONFIG_FRAME_BUF_ADDR;
+    stDrawWorkbuf.u8TextureOutputType = CONFIG_TEXTURE_OUTPUT_TYPE;
+
+    stDrawWorkbuf.bInited = TRUE;
+
+    DRAW_vBackLightInit();
+    /* Draw specified string at Screen on Line0 */
+    DRAW__vDrawInit(10, 0xFF00FF, "Information");
+    
+    if(SYN_GET_SYS_IF_BL_ALL_ON)
+    {
+        DRAW_vBackLightOpen();
+        DRAW_bBackLightOn = TRUE;
+    }
+}
+
+/**
+  * @name       DRAW_vDeinit
+  * @brief      De-initialization function
+  * @note       
+  * @param      void
+  * @retval     void
+  * @author     
+  * @date       2023-07-19
+  */
+void DRAW_vDeinit(void)
+{
+    stDrawWorkbuf.bInited = FALSE;
+    DRAW_vBackLightClose();
+}
+
+void CORDIC_32(s32 s32_Radian, s32* s32p_COS, s32 *s32p_SIN)
+{
+    s16 s16_Angle[12] = { 5760, 3400 ,1797 ,912 , 458, 229, 115, 57, 29, 14, 7,4 };             //cordic Angle precision is 9.7
+    s16 s16_para[12] = { 1448, 1295, 1257, 1247, 1244, 1244, 1244, 1244, 1244, 1244, 1244,1244};//cos@result * 2048
+    s32 s32_x, s32_y;
+    s32 s32_count_i;
+    s32 s32_coeffX = 0, s32_coeffY = 0;
+    //float f_realAngle = 0;
+    s32_x = *s32p_COS;
+    s32_y = *s32p_SIN;
+    unsigned long long temp;
+    s16 sign;
+    while (s32_Radian >= 360 * 16)
+        s32_Radian = s32_Radian - 360 * 16;
+    while (s32_Radian < 0)
+        s32_Radian = s32_Radian + 360 * 16;
+    if (s32_Radian == 0)
+    {
+        *s32p_COS = s32_x;
+        *s32p_SIN = s32_y;
+    }
+    else if(s32_Radian == 180 * 16)
+    {
+        *s32p_COS = -s32_x;
+        *s32p_SIN = -s32_y;
+    }
+    else if (s32_Radian == 90 * 16)
+    {
+        *s32p_COS = -s32_y;
+        *s32p_SIN = s32_x;
+    }
+    else if(s32_Radian == 270 * 16)
+    {
+        *s32p_COS = s32_y;
+        *s32p_SIN = -s32_x;
+    }
+    else
+    {
+        if (s32_Radian > 0 && s32_Radian < 90 * 16)
+        {
+            s32_coeffX = 1, s32_coeffY = 1;
+        }
+        else if (s32_Radian > 90 * 16 && s32_Radian < 180 * 16) //The rotation angle to the second quadrant mirrors the target angle along the s32_y axis so that the rotation occurs in the first quadrant. After completing the rotation, mirror the value of s32_x again.
+        {
+            s32_Radian =180 * 16 - s32_Radian ; // Angle along the s32_y axis mirror image
+            s32_coeffX = -1, s32_coeffY = 1; //Mirror X value
+        }
+        else if (s32_Radian > 180 * 16 && s32_Radian < 270 * 16) //The rotation angle to the third quadrant can mirror the target angle along the dot so that the rotation occurs in the first quadrant. After completing the rotation, mirror the value of s32_x and s32_y again.
+        {
+            s32_Radian = s32_Radian - 180 * 16;// Angle along the origin image
+            s32_coeffX = -1, s32_coeffY = -1;//The value of mirror s32_x, s32_y
+        }
+        else if (s32_Radian > 270 * 16 && s32_Radian < 360 * 16) //The rotation angle to the fourth quadrant can mirror the target angle along the s32_x axis so that the rotation occurs in the first quadrant. After completing the rotation, mirror the value of s32_y again.
+        {
+            s32_Radian = 360 * 16 - s32_Radian; // Angle along the s32_x axis mirror image
+            s32_coeffX = 1, s32_coeffY = -1;//The value of mirror s32_y
+        }
+
+        s32_Radian = s32_Radian << 3;// Extend 1.11.4 to 1.9.7
+        for (s32_count_i = 0; s32_count_i < 12; s32_count_i++)
+        {
+            if (s32_Radian>0)      //If the target angle is greater than 0, continue to rotate counterclockwise, if the target angle is lower than 0, rotate
+            {
+                s32_Radian = s32_Radian - s16_Angle[s32_count_i];
+                *s32p_COS = (s32_x - (s32_y >> s32_count_i));
+                *s32p_SIN = (s32_y + (s32_x >> s32_count_i));
+                s32_x = *s32p_COS;
+                s32_y = *s32p_SIN;
+            }
+            else if (s32_Radian < 0)
+            {
+                s32_Radian = s32_Radian + s16_Angle[s32_count_i];
+                *s32p_COS = (s32_x + (s32_y >> s32_count_i));
+                *s32p_SIN = (s32_y - (s32_x >> s32_count_i));
+                s32_x = *s32p_COS;
+                s32_y = *s32p_SIN;
+            }
+            if ((s32_Radian >-2 && s32_Radian < 2 ) || s32_count_i ==11)
+            {
+                temp = (unsigned long long)(*s32p_COS)*s16_para[s32_count_i]; //Prevent symbol bit offside
+                if(*s32p_COS < 0)
+                    sign = -1;
+                else
+                    sign = 1;
+                *s32p_COS = (s32)( s32_coeffX * (sign * temp / 2048));
+
+                temp = (unsigned long long)(*s32p_SIN)*s16_para[s32_count_i];
+                if(*s32p_SIN < 0)
+                    sign = -1;
+                else
+                    sign = 1;
+                *s32p_SIN = (s32)( s32_coeffY * (sign * temp / 2048));
+
+                //*s32p_SIN = (s32)((long long)(s32_coeffY*(*s32p_SIN)*s16_para[s32_count_i])>>11);
+                break;
+            }
+        }
+    }
+}
+
+/**
+  * @name       DRAW_vDrawString
+  * @brief      This will make the SourceBuffer as the last one, so GPU will end draw
+  * @note       
+  * @param      upgFileIndex: upgrade File Index, in order to record the line number 
+  * @param      startFontX: start Font X coordinate number(unit: 8pixel)
+  * @param      startFontY: start Font Y coordinate number(unit: 16pixel)
+  * @param      scaleX: the scaler of x  1.6.9
+  * @param      scaleY: the scaler of y  1.6.9
+  * @param      rotateAngle: Rotate from the top left corner as the origin  1.11.4
+  * @param      color: specify the font color
+  * @param      pStr: string to draw
+  * @param      forceErase: erase before drawing
+  * @retval     void
+  * @author     
+  * @date       2023-06-19
+  */
+void DRAW_vDrawString(uint8_t upgFileIndex, uint8_t startFontX, uint8_t startFontY, int16_t scaleX, int16_t scaleY, int16_t rotateAngle, uint32_t color, const char* pStr, bool forceErase)
+{
+    int32_t res, sb_pos;
+    uint8_t strLen;
+    uint8_t lineNum;
+    s32 cosDegree = 1024*1024, sinDegree = 0;
+    int32_t scale_Inverse_A, scale_Inverse_E;
+    int32_t rotate_Inverse_A, rotate_Inverse_B, rotate_Inverse_D, rotate_Inverse_E;
+    int32_t final_A, final_B, final_D, final_E, final_G, final_H;
+
+    strLen = strlen(pStr);
+    if(0 == strLen || (FALSE == stDrawWorkbuf.bInited))
+    {
+        return;
+    }
+
+    if(LINE_NUM_AUTO == startFontY && NOT_UPG_FILE != upgFileIndex)
+    {
+        if(upgFileIndex < CONFIG_LINE_INFO_SIZE)
+        {
+            /* usually Upgrade File Info drawing start from Line 1 */
+            if(0 == stDrawWorkbuf.pu8UpgFileLineInfo[upgFileIndex])
+            {
+                stDrawWorkbuf.pu8UpgFileLineInfo[upgFileIndex] = stDrawWorkbuf.u8CurLineNum++;
+            }
+            /* Get Line number from buffer */
+            lineNum = stDrawWorkbuf.pu8UpgFileLineInfo[upgFileIndex];
+        }
+        else
+        {
+            /* record err */
+        
+            return;
+        }
+    }
+    else
+    {
+        lineNum = startFontY;
+    }
+
+    ClearAllString();
+    DisplayString(stDrawWorkbuf.u16StrTextureWidth, stDrawWorkbuf.u16StrTextureHeight, 0, (uint8_t*)pStr, strLen);
+    
+    stDrawWorkbuf.u8ShortSBIndex = 0;
+    sb_pos = 0;
+    
+    /* Step1: Re-Draw FrameBuffer */
+//    SB_vInitStructByLastFrameBuffer_Force(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex], stDrawWorkbuf.u32FrameBufAddr + 0x60000000, stDrawWorkbuf.u8TextureOutputType);
+//    stDrawWorkbuf.u8ShortSBIndex++;
+    SB_vInitStructByPureColor_Force(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex], 0, 0, SYN_GET_DISPLAY_WIDTH, SYN_GET_DISPLAY_HEIGHT, CONFIG_BACKGROUND_COLOR);
+
+    AHMI_SetSBAdress((uint32_t)&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex], 0, sizeof(SB_tstShortSB) / sizeof(uint32_t));
+    stDrawWorkbuf.u8ShortSBIndex++;
+    sb_pos += sizeof(SB_tstShortSB) / sizeof(uint32_t);
+    
+    if(rotateAngle == 0 && scaleX == 0x200 && scaleY == 0x200)
+    {
+        /* Step2: erase the Drawing area by background color if need */
+        if(forceErase)
+        {
+            SB_vInitStructByPureColor_Noforce(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex],
+                                        startFontX * FONT_WIDTH,
+                                        lineNum * FONT_HEIGHT,
+                                        strLen * FONT_WIDTH,
+                                        FONT_HEIGHT,
+                                        CONFIG_BACKGROUND_COLOR);
+            AHMI_SetSBAdress((uint32_t)&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex], sb_pos, sizeof(SB_tstShortSB) / sizeof(uint32_t));
+            stDrawWorkbuf.u8ShortSBIndex++;
+            sb_pos += sizeof(SB_tstShortSB) / sizeof(uint32_t);
+        }
+
+        /* Step3: create Font Texture */
+        SB_vInitStructByAlpha1_Noforce(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex],
+                                        startFontX * FONT_WIDTH,
+                                        lineNum * FONT_HEIGHT,
+                                        stDrawWorkbuf.u16StrTextureWidth,
+                                        stDrawWorkbuf.u16StrTextureHeight,
+                                        (uint32_t)alphabufferForASCII + 0x60000000);    /* this address need distict between GC9002 and GC9005 */
+        AHMI_SetSBAdress((uint32_t)&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex], sb_pos, sizeof(SB_tstShortSB) / sizeof(uint32_t));
+        stDrawWorkbuf.u8ShortSBIndex++;
+        sb_pos += sizeof(SB_tstShortSB) / sizeof(uint32_t);
+
+        /* Step4: Draw Font Texture on screen used the specified color */
+        SB_vInitStructByAlpha1_End(&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex],
+                                        startFontX * FONT_WIDTH,
+                                        lineNum * FONT_HEIGHT,
+                                        stDrawWorkbuf.u16StrTextureWidth,
+                                        stDrawWorkbuf.u16StrTextureHeight,
+                                        0xFF,
+                                        color);
+        AHMI_SetSBAdress((uint32_t)&stDrawWorkbuf.pstShortSB[stDrawWorkbuf.u8ShortSBIndex], sb_pos, sizeof(SB_tstShortSB) / sizeof(uint32_t));
+        stDrawWorkbuf.u8ShortSBIndex++;
+        sb_pos += sizeof(SB_tstShortSB) / sizeof(uint32_t);
+    }
+    else
+    {
+        CORDIC_32(rotateAngle, &cosDegree, &sinDegree);
+        // | A D 0 |-1   | cos  sin 0 |
+        // | B E 0 |   = | -sin cos 0 |
+        // | 0 0 1 |     |  0    0  1 |
+        rotate_Inverse_A = cosDegree;
+        rotate_Inverse_B = -sinDegree;
+        rotate_Inverse_D = sinDegree;
+        rotate_Inverse_E = cosDegree;
+
+        scale_Inverse_A = ((1 << 29) / scaleX);
+        scale_Inverse_E = ((1 << 29) / scaleY);
+
+        final_A = (((long long)(scale_Inverse_A)*(rotate_Inverse_A))>>20);
+        final_B = (((long long)(scale_Inverse_E)*(rotate_Inverse_B))>>20);
+        final_D = (((long long)(scale_Inverse_A)*(rotate_Inverse_D))>>20);
+        final_E = (((long long)(scale_Inverse_E)*(rotate_Inverse_E))>>20);
+        final_G = (((long long)(final_A)*(-(startFontX * FONT_WIDTH << 13))) + ((long long)(final_D)*(-(lineNum * FONT_HEIGHT << 13))) >> 20);
+        final_H = (((long long)(final_B)*(-(startFontX * FONT_WIDTH << 13))) + ((long long)(final_E)*(-(lineNum * FONT_HEIGHT << 13))) >> 20);
+
+        if(forceErase)
+        {
+            memset(stDrawWorkbuf.pstLongSB, 0, sizeof(SB_tstLongSB));
+            stDrawWorkbuf.pstLongSB->unTextureAttr.bits.isShortSB = NO;
+            stDrawWorkbuf.pstLongSB->unTextureAttr.bits.textureType = SB_enTxtrTypePureColor;
+            stDrawWorkbuf.pstLongSB->s16X0 = 0;
+            stDrawWorkbuf.pstLongSB->s16Y0 = 0;
+            stDrawWorkbuf.pstLongSB->s16X1 = (SYN_GET_DISPLAY_WIDTH << 4);
+            stDrawWorkbuf.pstLongSB->s16Y1 = 0;
+            stDrawWorkbuf.pstLongSB->s16X2 = (SYN_GET_DISPLAY_WIDTH << 4);
+            stDrawWorkbuf.pstLongSB->s16Y2 = (SYN_GET_DISPLAY_HEIGHT << 4);
+            stDrawWorkbuf.pstLongSB->s16X3 = 0;
+            stDrawWorkbuf.pstLongSB->s16Y3 = (SYN_GET_DISPLAY_HEIGHT << 4);
+
+            stDrawWorkbuf.pstLongSB->s32MatrixA = final_A;
+            stDrawWorkbuf.pstLongSB->s32MatrixB = final_B;
+            stDrawWorkbuf.pstLongSB->s32MatrixC = 0;
+            stDrawWorkbuf.pstLongSB->s32MatrixD = final_D;
+            stDrawWorkbuf.pstLongSB->s32MatrixE = final_E;
+            stDrawWorkbuf.pstLongSB->s32MatrixF = 0;
+            stDrawWorkbuf.pstLongSB->s32MatrixG = final_G;
+            stDrawWorkbuf.pstLongSB->s32MatrixH = final_H;
+
+            stDrawWorkbuf.pstLongSB->u16TextureWidth = strLen * FONT_WIDTH;
+            stDrawWorkbuf.pstLongSB->u16TextureHeight = FONT_HEIGHT;
+
+            stDrawWorkbuf.pstLongSB->u32TextureAddrOrColor = 0xFF000000 | CONFIG_BACKGROUND_COLOR;
+
+            stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8StartTileX = 0;
+            stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8StartTileY = 0;
+            stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8EndTileX = (SYN_GET_DISPLAY_WIDTH + TILESIZE - 1) / TILESIZE - 1;
+            stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8EndTileY = (SYN_GET_DISPLAY_HEIGHT + TILESIZE - 1) / TILESIZE - 1;
+
+            AHMI_SetSBAdress((uint32_t)stDrawWorkbuf.pstLongSB, sb_pos, sizeof(SB_tstLongSB) / sizeof(uint32_t));
+            sb_pos += sizeof(SB_tstLongSB) / sizeof(uint32_t);
+        }
+
+        /* Step3: create Font Texture */
+        memset(stDrawWorkbuf.pstLongSB, 0, sizeof(SB_tstLongSB));
+        stDrawWorkbuf.pstLongSB->unTextureAttr.bits.isShortSB = NO;
+        stDrawWorkbuf.pstLongSB->unTextureAttr.bits.textureType = SB_enTxtrTypeAlpha1;
+        stDrawWorkbuf.pstLongSB->s16X0 = 0;
+        stDrawWorkbuf.pstLongSB->s16Y0 = 0;
+        stDrawWorkbuf.pstLongSB->s16X1 = (SYN_GET_DISPLAY_WIDTH << 4);
+        stDrawWorkbuf.pstLongSB->s16Y1 = 0;
+        stDrawWorkbuf.pstLongSB->s16X2 = (SYN_GET_DISPLAY_WIDTH << 4);
+        stDrawWorkbuf.pstLongSB->s16Y2 = (SYN_GET_DISPLAY_HEIGHT << 4);
+        stDrawWorkbuf.pstLongSB->s16X3 = 0;
+        stDrawWorkbuf.pstLongSB->s16Y3 = (SYN_GET_DISPLAY_HEIGHT << 4);
+
+        stDrawWorkbuf.pstLongSB->s32MatrixA = final_A;
+        stDrawWorkbuf.pstLongSB->s32MatrixB = final_B;
+        stDrawWorkbuf.pstLongSB->s32MatrixC = 0;
+        stDrawWorkbuf.pstLongSB->s32MatrixD = final_D;
+        stDrawWorkbuf.pstLongSB->s32MatrixE = final_E;
+        stDrawWorkbuf.pstLongSB->s32MatrixF = 0;
+        stDrawWorkbuf.pstLongSB->s32MatrixG = final_G;
+        stDrawWorkbuf.pstLongSB->s32MatrixH = final_H;
+
+        stDrawWorkbuf.pstLongSB->u16TextureWidth = stDrawWorkbuf.u16StrTextureWidth;
+        stDrawWorkbuf.pstLongSB->u16TextureHeight = stDrawWorkbuf.u16StrTextureHeight;
+
+        stDrawWorkbuf.pstLongSB->u32TextureAddrOrColor = (uint32_t)alphabufferForASCII + 0x60000000;
+
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8StartTileX = 0;
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8StartTileY = 0;
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8EndTileX = (SYN_GET_DISPLAY_WIDTH + TILESIZE - 1) / TILESIZE - 1;
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8EndTileY = (SYN_GET_DISPLAY_HEIGHT + TILESIZE - 1) / TILESIZE - 1;
+
+        AHMI_SetSBAdress((uint32_t)stDrawWorkbuf.pstLongSB, sb_pos, sizeof(SB_tstLongSB) / sizeof(uint32_t));
+        sb_pos += sizeof(SB_tstLongSB) / sizeof(uint32_t);
+
+        /* Step4: Draw Font Texture on screen used the specified color */
+        memset(stDrawWorkbuf.pstLongSB, 0, sizeof(SB_tstLongSB));
+        stDrawWorkbuf.pstLongSB->unTextureAttr.bits.isShortSB = NO;
+        stDrawWorkbuf.pstLongSB->unTextureAttr.bits.textureType = SB_enTxtrTypePureColor;
+        stDrawWorkbuf.pstLongSB->unTextureAttr.bits.useBuffuredAlpha = YES;
+        stDrawWorkbuf.pstLongSB->unTextureAttr.bits.alphaMixType = SB_enAlphaMixTypeOver;
+        stDrawWorkbuf.pstLongSB->unTextureAttr.bits.isLastTexture = YES;
+
+        stDrawWorkbuf.pstLongSB->s16X0 = 0;
+        stDrawWorkbuf.pstLongSB->s16Y0 = 0;
+        stDrawWorkbuf.pstLongSB->s16X1 = (SYN_GET_DISPLAY_WIDTH << 4);
+        stDrawWorkbuf.pstLongSB->s16Y1 = 0;
+        stDrawWorkbuf.pstLongSB->s16X2 = (SYN_GET_DISPLAY_WIDTH << 4);
+        stDrawWorkbuf.pstLongSB->s16Y2 = (SYN_GET_DISPLAY_HEIGHT << 4);
+        stDrawWorkbuf.pstLongSB->s16X3 = 0;
+        stDrawWorkbuf.pstLongSB->s16Y3 = (SYN_GET_DISPLAY_HEIGHT << 4);
+
+        stDrawWorkbuf.pstLongSB->s32MatrixA = final_A;
+        stDrawWorkbuf.pstLongSB->s32MatrixB = final_B;
+        stDrawWorkbuf.pstLongSB->s32MatrixC = 0;
+        stDrawWorkbuf.pstLongSB->s32MatrixD = final_D;
+        stDrawWorkbuf.pstLongSB->s32MatrixE = final_E;
+        stDrawWorkbuf.pstLongSB->s32MatrixF = 0;
+        stDrawWorkbuf.pstLongSB->s32MatrixG = final_G;
+        stDrawWorkbuf.pstLongSB->s32MatrixH = final_H;
+
+        stDrawWorkbuf.pstLongSB->u16TextureWidth = stDrawWorkbuf.u16StrTextureWidth;
+        stDrawWorkbuf.pstLongSB->u16TextureHeight = stDrawWorkbuf.u16StrTextureHeight;
+
+        stDrawWorkbuf.pstLongSB->u32TextureAddrOrColor = (0xFF000000) | (color & 0x00FFFFFF);
+
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8StartTileX = 0;
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8StartTileY = 0;
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8EndTileX = (SYN_GET_DISPLAY_WIDTH + TILESIZE - 1) / TILESIZE - 1;
+        stDrawWorkbuf.pstLongSB->unTileInfo.bytes.u8EndTileY = (SYN_GET_DISPLAY_HEIGHT + TILESIZE - 1) / TILESIZE - 1;
+        
+        AHMI_SetSBAdress((uint32_t)stDrawWorkbuf.pstLongSB, sb_pos, sizeof(SB_tstLongSB) / sizeof(uint32_t));
+        sb_pos += sizeof(SB_tstLongSB) / sizeof(uint32_t);
+    }
+    
+	DRAW_vExe();
+    
+}
+
+
+

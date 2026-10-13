@@ -1,0 +1,14 @@
+from building import *
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd, cwd + '/Inc']
+src     = Glob('Src/*.c')
+CPPPATH = inc
+if GetDepend('LIBRARIES_USING_LVGL') == True:
+	if GetDepend('USING_COMMONSRC') == False:
+		SrcRemove(src, ['Src/ABdriver.c'])
+CPPDEFINES = ['CACHE_LINE_SIZE=64']
+group = DefineGroup('GC9005_HAL_DRIVER', src, depend = ['RT_USING_HAL_DRIVER', 'SOC_GC9005'], CPPDEFINES = CPPDEFINES, CPPPATH = CPPPATH)
+
+Return('group')

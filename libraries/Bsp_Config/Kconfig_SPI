@@ -1,0 +1,2832 @@
+menu "SPI Config"
+config BSP_CONFIG_SPI
+    bool "Config SPI"
+    default n
+if BSP_CONFIG_SPI
+
+	config BSP_CONFIG_SPI0
+	    bool "Config SPI0"
+	    default n
+    if BSP_CONFIG_SPI0
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_SPI0_MODE_ASYNC
+	        
+			config BSP_CONFIG_SPI0_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_SPI0_MODE_FULL_DUPLEX_MASTER
+		    	bool "Full-Duplex Master"
+			config BSP_CONFIG_SPI0_MODE_FULL_DUPLEX_SLAVE
+		    	bool "Full-Duplex Slave"
+			config BSP_CONFIG_SPI0_MODE_HALF_DUPLEX_MASTER
+		    	bool "Half-Duplex Master"
+			config BSP_CONFIG_SPI0_MODE_HALF_DUPLEX_SLAVE
+		    	bool "Half-Duplex Slave"
+			config BSP_CONFIG_SPI0_MODE_RX_ONLY_MASTER
+		    	bool "Receive Only Master"
+			config BSP_CONFIG_SPI0_MODE_RX_ONLY_SLAVE
+		    	bool "Receive Only Slave"
+			config BSP_CONFIG_SPI0_MODE_TX_ONLY_MASTER
+		    	bool "Transmit Only Master"
+			config BSP_CONFIG_SPI0_MODE_TX_ONLY_SLAVE
+		    	bool "Transmit Only Slave"
+		endchoice
+		
+		if !BSP_CONFIG_SPI0_MODE_DISABLE
+			choice
+		        prompt "Hardware NSS Signal"
+		        default BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_DISABLE
+		        
+				config BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_INPUT
+			    	bool "Hardware NSS Input Signal"
+				config BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_OUTPUT
+			    	bool "Hardware NSS Output Signal"
+			endchoice
+			
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+					choice
+				        prompt "Frame Format"
+				        default BSP_CONFIG_SPI0_FRAME_FORMAT_MOTOROLA
+				        
+				        config BSP_CONFIG_SPI0_FRAME_FORMAT_MOTOROLA
+				        	bool "Motorola"
+				    endchoice
+					choice
+				        prompt "Data Size"
+				        default BSP_CONFIG_SPI0_DATA_SIZE_8_BITS
+				        
+				        config BSP_CONFIG_SPI0_DATA_SIZE_8_BITS
+				        	bool "8 Bits"
+				        config BSP_CONFIG_SPI0_DATA_SIZE_16_BITS
+				        	bool "16 Bits"
+				    endchoice
+					choice
+				        prompt "First Bit"
+				        default BSP_CONFIG_SPI0_FIRST_BIT_MSB
+				        
+				        config BSP_CONFIG_SPI0_FIRST_BIT_MSB
+				        	bool "MSB First"
+				        #config BSP_CONFIG_SPI0_FIRST_BIT_LSB
+				        #	bool "LSB First"
+				    endchoice
+				endmenu
+				
+				menu "Clock Parameters"
+					choice
+				        prompt "Auto config timing by baudrate: baudrate = Fspiclk / (CPSDVR * (1 + SCR))"
+				        default BSP_CONFIG_SPI0_AUTO_BAUDRATE_ENABLE
+				        
+				        config BSP_CONFIG_SPI0_AUTO_BAUDRATE_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI0_AUTO_BAUDRATE_ENABLE
+				        	bool "Enable"
+				    endchoice
+
+					if BSP_CONFIG_SPI0_AUTO_BAUDRATE_ENABLE
+						config BSP_CONFIG_SPI0_BAUDRATE_MAX_HZ
+							int "Baud Rate (Hz)"
+							range 1 100000000
+							default 10000
+					endif
+					if BSP_CONFIG_SPI0_AUTO_BAUDRATE_DISABLE
+						config BSP_CONFIG_SPI0_CPSDVR
+							int "Clock predivision coefficient Value range 2-254, only Even number (CPSDVR for Baud Rate)"
+							range 2 254
+							default 16
+						config BSP_CONFIG_SPI0_SCR
+							int "Serial clock rate. (SCR for Baud Rate)"
+							range 0 255
+							default 7
+					endif
+					
+					choice
+				        prompt "Clock Polanty (CPOL)"
+				        default BSP_CONFIG_SPI0_CPOL_LOW
+				        
+				        config BSP_CONFIG_SPI0_CPOL_LOW
+				        	bool "Low"
+				        config BSP_CONFIG_SPI0_CPOL_HIGH
+				        	bool "High"
+				    endchoice
+					choice
+				        prompt "Clock Phase (CPHA)"
+				        default BSP_CONFIG_SPI0_CPHA_1_EDGE
+				        
+				        config BSP_CONFIG_SPI0_CPHA_1_EDGE
+				        	bool "1 Edge"
+				        config BSP_CONFIG_SPI0_CPHA_2_EDGE
+				        	bool "2 Edge"
+				    endchoice
+				endmenu
+				menu "Advanced Parameters"
+					choice
+				        prompt "CRC Calculation"
+				        default BSP_CONFIG_SPI0_CRC_CAL_DISABLE
+				        
+				        config BSP_CONFIG_SPI0_CRC_CAL_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI0_CRC_CAL_ENABLE
+				        	bool "Disable"
+				    endchoice
+				    if BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_DISABLE
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI0_NSS_SOFTWARE
+					        
+					        config BSP_CONFIG_SPI0_NSS_SOFTWARE
+					        	bool "Software"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_INPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI0_NSS_INPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI0_NSS_INPUT_HARDWARE
+					        	bool "Input Hardware"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_OUTPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI0_NSS_OUTPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI0_NSS_OUTPUT_HARDWARE
+					        	bool "Output Hardware"
+					    endchoice
+				    endif
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				#***GC9002*************************************************************************
+				if BSP_CONFIG_CHIP_GC9002
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI0_PIN_GROUP_PA9_PA10_PA11_PA12
+			        
+					config BSP_CONFIG_SPI0_PIN_GROUP_PA9_PA10_PA11_PA12
+				    	bool "PA9 PA10 PA11 PA12"
+					config BSP_CONFIG_SPI0_PIN_GROUP_PB10_PB11_PB12_PB13
+				    	bool "PB10 PB11 PB12 PB13"
+				endchoice
+				
+				if BSP_CONFIG_SPI0_PIN_GROUP_PA9_PA10_PA11_PA12
+					menu "PA9"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA9_SPI0_MISO
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA9_SPI0_MISO
+						    	bool "SPI0_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA9_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA9_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA9_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA9_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA9_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA9_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA9_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA9_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+					menu "PA10"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA10_SPI0_MOSI
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA10_SPI0_MOSI
+						    	bool "SPI0_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA10_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA10_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA10_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA10_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA10_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA10_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA10_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA10_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_DISABLE
+					menu "PA11"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA11_SPI0_NSS
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA11_SPI0_NSS
+						    	bool "SPI0_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA11_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA11_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA11_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA11_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA11_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA11_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA11_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA11_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PA12"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA12_SPI0_SCK
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA12_SPI0_SCK
+						    	bool "SPI0_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA12_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA12_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA12_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA12_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA12_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA12_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PA12_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PA12_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_SPI0_PIN_GROUP_PB136_PB137_PB138_PB13
+					menu "PB136"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB136_SPI0_MISO
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB136_SPI0_MISO
+						    	bool "SPI0_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB136_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB136_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB136_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB136_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB136_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB136_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB136_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB136_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+					menu "PB137"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB137_SPI0_MOSI
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB137_SPI0_MOSI
+						    	bool "SPI0_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB137_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB137_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB137_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB137_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB137_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB137_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB137_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB137_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_DISABLE
+					menu "PB138"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB138_SPI0_NSS
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB138_SPI0_NSS
+						    	bool "SPI0_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB138_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB138_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB138_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB138_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB138_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB138_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB138_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB138_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB13"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB13_SPI0_SCK
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB13_SPI0_SCK
+						    	bool "SPI0_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB13_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB13_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB13_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB13_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB13_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB13_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB13_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB13_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9002
+				
+				#***GC9005*************************************************************************
+				if BSP_CONFIG_CHIP_GC9005		
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI0_PIN_GROUP_PB6_PB7_PB8_PB9
+			        
+					config BSP_CONFIG_SPI0_PIN_GROUP_PB6_PB7_PB8_PB9
+				    	bool "PB6 PB7 PB8 PB9"
+					config BSP_CONFIG_SPI0_PIN_GROUP_PC16_PC17_PC18_PC19
+				    	bool "PC16 PC17 PC18 PC19"
+				endchoice
+				
+				if BSP_CONFIG_SPI0_PIN_GROUP_PB6_PB7_PB8_PB9
+					menu "PB6"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB6_SPI0_SCK
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB6_SPI0_SCK
+						    	bool "SPI0_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB6_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB6_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB6_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB6_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB6_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB6_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB6_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB6_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_DISABLE
+					menu "PB7"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB7_SPI0_NSS
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB7_SPI0_NSS
+						    	bool "SPI0_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB7_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB7_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB7_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB7_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB7_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB7_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB7_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB7_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB8"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB8_SPI0_MOSI
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB8_SPI0_MOSI
+						    	bool "SPI0_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB8_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB8_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB8_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB8_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB8_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB8_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB8_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB8_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB9"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB9_SPI0_MISO
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB9_SPI0_MISO
+						    	bool "SPI0_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB9_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB9_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB9_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB9_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB9_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB9_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PB9_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PB9_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+				
+				if BSP_CONFIG_SPI0_PIN_GROUP_PC16_PC17_PC18_PC19
+					menu "PC16"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC16_SPI0_SCK
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC16_SPI0_SCK
+						    	bool "SPI0_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC16_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC16_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC16_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC16_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC16_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC16_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC16_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC16_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI0_HARD_NSS_SIGNAL_DISABLE
+					menu "PC17"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC17_SPI0_NSS
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC17_SPI0_NSS
+						    	bool "SPI0_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC17_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC17_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC17_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC17_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC17_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC17_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC17_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC17_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PC18"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC18_SPI0_MOSI
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC18_SPI0_MOSI
+						    	bool "SPI0_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC18_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC18_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC18_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC18_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC18_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC18_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC18_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC18_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PC19"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC19_SPI0_MISO
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC19_SPI0_MISO
+						    	bool "SPI0_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC19_OUT_LVL_NA
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC19_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC19_MODE
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC19_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC19_PP
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC19_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI0_PIN_GROUP_PC19_MAX_SPEED
+							config BSP_CONFIG_SPI0_PIN_GROUP_PC19_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9005
+			endmenu
+		endif
+	endif
+	
+	config BSP_CONFIG_SPI1
+	    bool "Config SPI1"
+	    default n
+    if BSP_CONFIG_SPI1
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_SPI1_MODE_ASYNC
+	        
+			config BSP_CONFIG_SPI1_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_SPI1_MODE_FULL_DUPLEX_MASTER
+		    	bool "Full-Duplex Master"
+			config BSP_CONFIG_SPI1_MODE_FULL_DUPLEX_SLAVE
+		    	bool "Full-Duplex Slave"
+			config BSP_CONFIG_SPI1_MODE_HALF_DUPLEX_MASTER
+		    	bool "Half-Duplex Master"
+			config BSP_CONFIG_SPI1_MODE_HALF_DUPLEX_SLAVE
+		    	bool "Half-Duplex Slave"
+			config BSP_CONFIG_SPI1_MODE_RX_ONLY_MASTER
+		    	bool "Receive Only Master"
+			config BSP_CONFIG_SPI1_MODE_RX_ONLY_SLAVE
+		    	bool "Receive Only Slave"
+			config BSP_CONFIG_SPI1_MODE_TX_ONLY_MASTER
+		    	bool "Transmit Only Master"
+			config BSP_CONFIG_SPI1_MODE_TX_ONLY_SLAVE
+		    	bool "Transmit Only Slave"
+		endchoice
+		
+		if !BSP_CONFIG_SPI1_MODE_DISABLE
+			choice
+		        prompt "Hardware NSS Signal"
+		        default BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_DISABLE
+		        
+				config BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_INPUT
+			    	bool "Hardware NSS Input Signal"
+				config BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_OUTPUT
+			    	bool "Hardware NSS Output Signal"
+			endchoice
+			
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+					choice
+				        prompt "Frame Format"
+				        default BSP_CONFIG_SPI1_FRAME_FORMAT_MOTOROLA
+				        
+				        config BSP_CONFIG_SPI1_FRAME_FORMAT_MOTOROLA
+				        	bool "Motorola"
+				    endchoice
+					choice
+				        prompt "Data Size"
+				        default BSP_CONFIG_SPI1_DATA_SIZE_8_BITS
+				        
+				        config BSP_CONFIG_SPI1_DATA_SIZE_8_BITS
+				        	bool "8 Bits"
+				        config BSP_CONFIG_SPI1_DATA_SIZE_16_BITS
+				        	bool "16 Bits"
+				    endchoice
+					choice
+				        prompt "First Bit"
+				        default BSP_CONFIG_SPI1_FIRST_BIT_MSB
+				        
+				        config BSP_CONFIG_SPI1_FIRST_BIT_MSB
+				        	bool "MSB First"
+				        #config BSP_CONFIG_SPI1_FIRST_BIT_LSB
+				        #	bool "LSB First"
+				    endchoice
+				endmenu
+				
+				menu "Clock Parameters"
+					choice
+				        prompt "Auto config timing by baudrate: baudrate = Fspiclk / (CPSDVR * (1 + SCR))"
+				        default BSP_CONFIG_SPI1_AUTO_BAUDRATE_ENABLE
+				        
+				        config BSP_CONFIG_SPI1_AUTO_BAUDRATE_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI1_AUTO_BAUDRATE_ENABLE
+				        	bool "Enable"
+				    endchoice
+
+					if BSP_CONFIG_SPI1_AUTO_BAUDRATE_ENABLE
+						config BSP_CONFIG_SPI1_BAUDRATE_MAX_HZ
+							int "Baud Rate (Hz)"
+							range 1 100000000
+							default 10000
+					endif
+					if BSP_CONFIG_SPI1_AUTO_BAUDRATE_DISABLE
+						config BSP_CONFIG_SPI1_CPSDVR
+							int "Clock predivision coefficient Value range 2-254, only Even number (CPSDVR for Baud Rate)"
+							range 2 254
+							default 16
+						config BSP_CONFIG_SPI1_SCR
+							int "Serial clock rate. (SCR for Baud Rate)"
+							range 0 255
+							default 7
+					endif
+					
+					choice
+				        prompt "Clock Polanty (CPOL)"
+				        default BSP_CONFIG_SPI1_CPOL_LOW
+				        
+				        config BSP_CONFIG_SPI1_CPOL_LOW
+				        	bool "Low"
+				        config BSP_CONFIG_SPI1_CPOL_HIGH
+				        	bool "High"
+				    endchoice
+					choice
+				        prompt "Clock Phase (CPHA)"
+				        default BSP_CONFIG_SPI1_CPHA_1_EDGE
+				        
+				        config BSP_CONFIG_SPI1_CPHA_1_EDGE
+				        	bool "1 Edge"
+				        config BSP_CONFIG_SPI1_CPHA_2_EDGE
+				        	bool "2 Edge"
+				    endchoice
+				endmenu
+				menu "Advanced Parameters"
+					choice
+				        prompt "CRC Calculation"
+				        default BSP_CONFIG_SPI1_CRC_CAL_DISABLE
+				        
+				        config BSP_CONFIG_SPI1_CRC_CAL_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI1_CRC_CAL_ENABLE
+				        	bool "Disable"
+				    endchoice
+				    if BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_DISABLE
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI1_NSS_SOFTWARE
+					        
+					        config BSP_CONFIG_SPI1_NSS_SOFTWARE
+					        	bool "Software"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_INPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI1_NSS_INPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI1_NSS_INPUT_HARDWARE
+					        	bool "Input Hardware"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_OUTPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI1_NSS_OUTPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI1_NSS_OUTPUT_HARDWARE
+					        	bool "Output Hardware"
+					    endchoice
+				    endif
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				#***GC9002*************************************************************************
+				if BSP_CONFIG_CHIP_GC9002
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI1_PIN_GROUP_PA18_PA19_PB0_PB1
+			        
+					config BSP_CONFIG_SPI1_PIN_GROUP_PA18_PA19_PB0_PB1
+				    	bool "PA18 PA19 PB0 PB1"
+					config BSP_CONFIG_SPI1_PIN_GROUP_PB16_PB17_PB18_PB19
+				    	bool "PB16 PB17 PB18 PB19"
+				endchoice
+				
+				if BSP_CONFIG_SPI1_PIN_GROUP_PA18_PA19_PB0_PB1
+					menu "PA18"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA18_SPI1_MISO
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA18_SPI1_MISO
+						    	bool "SPI1_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA18_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA18_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA18_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA18_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA18_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA18_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA18_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA18_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+					menu "PA19"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA19_SPI1_MOSI
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA19_SPI1_MOSI
+						    	bool "SPI1_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA19_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA19_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA19_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA19_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA19_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA19_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PA19_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PA19_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_DISABLE
+					menu "PB0"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_SPI1_NSS
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_SPI1_NSS
+						    	bool "SPI1_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB1"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_SPI1_SCK
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_SPI1_SCK
+						    	bool "SPI1_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_SPI1_PIN_GROUP_PB196_PB197_PB198_PB19
+					menu "PB196"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB196_SPI1_MISO
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB196_SPI1_MISO
+						    	bool "SPI1_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB196_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB196_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB196_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB196_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB196_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB196_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB196_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB196_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+					menu "PB197"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB197_SPI1_MOSI
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB197_SPI1_MOSI
+						    	bool "SPI1_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB197_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB197_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB197_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB197_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB197_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB197_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB197_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB197_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_DISABLE
+					menu "PB198"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB198_SPI1_NSS
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB198_SPI1_NSS
+						    	bool "SPI1_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB198_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB198_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB198_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB198_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB198_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB198_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB198_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB198_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB19"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB19_SPI1_SCK
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB19_SPI1_SCK
+						    	bool "SPI1_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB19_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB19_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB19_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB19_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB19_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB19_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB19_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB19_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9002
+				
+				#***GC9005*************************************************************************
+				if BSP_CONFIG_CHIP_GC9005
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI1_PIN_GROUP_PB14_PB15_PB16_PB17
+			        
+					config BSP_CONFIG_SPI1_PIN_GROUP_PB14_PB15_PB16_PB17
+				    	bool "PB14 PB15 PB16 PB17"
+					config BSP_CONFIG_SPI1_PIN_GROUP_PC30_PC31_PB0_PB1
+				    	bool "PC30 PC31 PB0 PB1"
+				endchoice
+				
+				if BSP_CONFIG_SPI1_PIN_GROUP_PB14_PB15_PB16_PB17
+					menu "PB14"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB14_SPI1_SCK
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB14_SPI1_SCK
+						    	bool "SPI1_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB14_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB14_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB14_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB14_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB14_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB14_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB14_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB14_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_DISABLE
+					menu "PB15"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB15_SPI1_NSS
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB15_SPI1_NSS
+						    	bool "SPI1_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB15_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB15_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB15_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB15_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB15_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB15_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB15_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB15_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB16"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB16_SPI1_MOSI
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB16_SPI1_MOSI
+						    	bool "SPI1_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB16_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB16_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB16_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB16_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB16_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB16_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB16_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB16_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB17"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB17_SPI1_MISO
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB17_SPI1_MISO
+						    	bool "SPI1_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB17_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB17_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB17_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB17_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB17_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB17_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB17_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB17_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+				
+				if BSP_CONFIG_SPI1_PIN_GROUP_PC30_PC31_PB0_PB1
+					menu "PC30"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC30_SPI1_SCK
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC30_SPI1_SCK
+						    	bool "SPI1_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC30_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC30_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC30_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC30_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC30_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC30_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC30_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC30_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI1_HARD_NSS_SIGNAL_DISABLE
+					menu "PC31"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC31_SPI1_NSS
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC31_SPI1_NSS
+						    	bool "SPI1_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC31_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC31_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC31_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC31_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC31_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC31_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PC31_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PC31_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB0"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_SPI1_MOSI
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_SPI1_MOSI
+						    	bool "SPI1_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB0_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB0_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB1"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_SPI1_MISO
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_SPI1_MISO
+						    	bool "SPI1_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_OUT_LVL_NA
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_MODE
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_PP
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI1_PIN_GROUP_PB1_MAX_SPEED
+							config BSP_CONFIG_SPI1_PIN_GROUP_PB1_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9005
+			endmenu
+		endif
+	endif
+	
+	
+	config BSP_CONFIG_SPI2
+	    bool "Config SPI2"
+	    default n
+    if BSP_CONFIG_SPI2
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_SPI2_MODE_ASYNC
+	        
+			config BSP_CONFIG_SPI2_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_SPI2_MODE_FULL_DUPLEX_MASTER
+		    	bool "Full-Duplex Master"
+			config BSP_CONFIG_SPI2_MODE_FULL_DUPLEX_SLAVE
+		    	bool "Full-Duplex Slave"
+			config BSP_CONFIG_SPI2_MODE_HALF_DUPLEX_MASTER
+		    	bool "Half-Duplex Master"
+			config BSP_CONFIG_SPI2_MODE_HALF_DUPLEX_SLAVE
+		    	bool "Half-Duplex Slave"
+			config BSP_CONFIG_SPI2_MODE_RX_ONLY_MASTER
+		    	bool "Receive Only Master"
+			config BSP_CONFIG_SPI2_MODE_RX_ONLY_SLAVE
+		    	bool "Receive Only Slave"
+			config BSP_CONFIG_SPI2_MODE_TX_ONLY_MASTER
+		    	bool "Transmit Only Master"
+			config BSP_CONFIG_SPI2_MODE_TX_ONLY_SLAVE
+		    	bool "Transmit Only Slave"
+		endchoice
+		
+		if !BSP_CONFIG_SPI2_MODE_DISABLE
+			choice
+		        prompt "Hardware NSS Signal"
+		        default BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_DISABLE
+		        
+				config BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_INPUT
+			    	bool "Hardware NSS Input Signal"
+				config BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_OUTPUT
+			    	bool "Hardware NSS Output Signal"
+			endchoice
+			
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+					choice
+				        prompt "Frame Format"
+				        default BSP_CONFIG_SPI2_FRAME_FORMAT_MOTOROLA
+				        
+				        config BSP_CONFIG_SPI2_FRAME_FORMAT_MOTOROLA
+				        	bool "Motorola"
+				    endchoice
+					choice
+				        prompt "Data Size"
+				        default BSP_CONFIG_SPI2_DATA_SIZE_8_BITS
+				        
+				        config BSP_CONFIG_SPI2_DATA_SIZE_8_BITS
+				        	bool "8 Bits"
+				        config BSP_CONFIG_SPI2_DATA_SIZE_16_BITS
+				        	bool "16 Bits"
+				    endchoice
+					choice
+				        prompt "First Bit"
+				        default BSP_CONFIG_SPI2_FIRST_BIT_MSB
+				        
+				        config BSP_CONFIG_SPI2_FIRST_BIT_MSB
+				        	bool "MSB First"
+				        #config BSP_CONFIG_SPI2_FIRST_BIT_LSB
+				        #	bool "LSB First"
+				    endchoice
+				endmenu
+				
+				menu "Clock Parameters"
+					choice
+				        prompt "Auto config timing by baudrate: baudrate = Fspiclk / (CPSDVR * (1 + SCR))"
+				        default BSP_CONFIG_SPI2_AUTO_BAUDRATE_ENABLE
+				        
+				        config BSP_CONFIG_SPI2_AUTO_BAUDRATE_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI2_AUTO_BAUDRATE_ENABLE
+				        	bool "Enable"
+				    endchoice
+
+					if BSP_CONFIG_SPI2_AUTO_BAUDRATE_ENABLE
+						config BSP_CONFIG_SPI2_BAUDRATE_MAX_HZ
+							int "Baud Rate (Hz)"
+							range 1 100000000
+							default 10000
+					endif
+					if BSP_CONFIG_SPI2_AUTO_BAUDRATE_DISABLE
+						config BSP_CONFIG_SPI2_CPSDVR
+							int "Clock predivision coefficient Value range 2-254, only Even number (CPSDVR for Baud Rate)"
+							range 2 254
+							default 16
+						config BSP_CONFIG_SPI2_SCR
+							int "Serial clock rate. (SCR for Baud Rate)"
+							range 0 255
+							default 7
+					endif
+					
+					choice
+				        prompt "Clock Polanty (CPOL)"
+				        default BSP_CONFIG_SPI2_CPOL_LOW
+				        
+				        config BSP_CONFIG_SPI2_CPOL_LOW
+				        	bool "Low"
+				        config BSP_CONFIG_SPI2_CPOL_HIGH
+				        	bool "High"
+				    endchoice
+					choice
+				        prompt "Clock Phase (CPHA)"
+				        default BSP_CONFIG_SPI2_CPHA_1_EDGE
+				        
+				        config BSP_CONFIG_SPI2_CPHA_1_EDGE
+				        	bool "1 Edge"
+				        config BSP_CONFIG_SPI2_CPHA_2_EDGE
+				        	bool "2 Edge"
+				    endchoice
+				endmenu
+				menu "Advanced Parameters"
+					choice
+				        prompt "CRC Calculation"
+				        default BSP_CONFIG_SPI2_CRC_CAL_DISABLE
+				        
+				        config BSP_CONFIG_SPI2_CRC_CAL_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI2_CRC_CAL_ENABLE
+				        	bool "Disable"
+				    endchoice
+				    if BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_DISABLE
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI2_NSS_SOFTWARE
+					        
+					        config BSP_CONFIG_SPI2_NSS_SOFTWARE
+					        	bool "Software"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_INPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI2_NSS_INPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI2_NSS_INPUT_HARDWARE
+					        	bool "Input Hardware"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_OUTPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI2_NSS_OUTPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI2_NSS_OUTPUT_HARDWARE
+					        	bool "Output Hardware"
+					    endchoice
+				    endif
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				#***GC9002*************************************************************************
+				if BSP_CONFIG_CHIP_GC9002
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI2_PIN_GROUP_PA13_PA14_PA17_PA18
+			        
+					config BSP_CONFIG_SPI2_PIN_GROUP_PA13_PA14_PA17_PA18
+				    	bool "PA13 PA14 PA17 PA18"
+				endchoice
+				
+				if BSP_CONFIG_SPI2_PIN_GROUP_PA13_PA14_PA17_PA18
+					menu "PA13"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA13_SPI2_MISO
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA13_SPI2_MISO
+						    	bool "SPI2_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA13_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA13_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA13_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA13_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA13_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA13_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA13_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA13_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+					menu "PA14"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA14_SPI2_MOSI
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA14_SPI2_MOSI
+						    	bool "SPI2_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA14_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA14_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA14_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA14_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA14_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA14_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA14_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA14_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_DISABLE
+					menu "PA17"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA17_SPI2_NSS
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA17_SPI2_NSS
+						    	bool "SPI2_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA17_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA17_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA17_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA17_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA17_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA17_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA17_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA17_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PA18"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA18_SPI2_SCK
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA18_SPI2_SCK
+						    	bool "SPI2_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA18_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA18_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA18_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA18_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA18_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA18_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PA18_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PA18_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9002
+				
+				#***GC9005*************************************************************************
+				if BSP_CONFIG_CHIP_GC9005
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI2_PIN_GROUP_PB24_PB25_PB26_PB27
+			        
+					config BSP_CONFIG_SPI2_PIN_GROUP_PB24_PB25_PB26_PB27
+				    	bool "PB24 PB25 PB26 PB27"
+					config BSP_CONFIG_SPI2_PIN_GROUP_PB8_PB9_PB10_PB11
+				    	bool "PB8 PB9 PB10 PB11"
+				endchoice
+				
+				if BSP_CONFIG_SPI2_PIN_GROUP_PB24_PB25_PB26_PB27
+					menu "PB24"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB24_SPI2_SCK
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB24_SPI2_SCK
+						    	bool "SPI2_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB24_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB24_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB24_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB24_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB24_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB24_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB24_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB24_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_DISABLE
+					menu "PB25"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB25_SPI2_NSS
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB25_SPI2_NSS
+						    	bool "SPI2_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB25_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB25_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB25_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB25_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB25_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB25_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB25_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB25_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB26"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB26_SPI2_MOSI
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB26_SPI2_MOSI
+						    	bool "SPI2_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB26_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB26_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB26_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB26_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB26_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB26_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB26_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB26_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB27"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB27_SPI2_MISO
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB27_SPI2_MISO
+						    	bool "SPI2_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB27_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB27_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB27_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB27_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB27_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB27_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB27_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB27_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+				
+				if BSP_CONFIG_SPI2_PIN_GROUP_PB8_PB9_PB10_PB11
+					menu "PB8"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB8_SPI2_SCK
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB8_SPI2_SCK
+						    	bool "SPI2_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB8_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB8_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB8_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB8_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB8_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB8_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB8_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB8_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI2_HARD_NSS_SIGNAL_DISABLE
+					menu "PB9"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB9_SPI2_NSS
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB9_SPI2_NSS
+						    	bool "SPI2_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB9_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB9_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB9_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB9_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB9_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB9_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB9_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB9_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB10"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB10_SPI2_MOSI
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB10_SPI2_MOSI
+						    	bool "SPI2_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB10_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB10_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB10_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB10_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB10_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB10_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB10_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB10_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB11"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB11_SPI2_MISO
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB11_SPI2_MISO
+						    	bool "SPI2_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB11_OUT_LVL_NA
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB11_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB11_MODE
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB11_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB11_PP
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB11_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI2_PIN_GROUP_PB11_MAX_SPEED
+							config BSP_CONFIG_SPI2_PIN_GROUP_PB11_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9005
+			endmenu
+		endif
+	endif
+	
+	if BSP_CONFIG_CHIP_GC9005
+	config BSP_CONFIG_SPI3
+	    bool "Config SPI3"
+	    default n
+    if BSP_CONFIG_SPI3
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_SPI3_MODE_ASYNC
+	        
+			config BSP_CONFIG_SPI3_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_SPI3_MODE_FULL_DUPLEX_MASTER
+		    	bool "Full-Duplex Master"
+			config BSP_CONFIG_SPI3_MODE_FULL_DUPLEX_SLAVE
+		    	bool "Full-Duplex Slave"
+			config BSP_CONFIG_SPI3_MODE_HALF_DUPLEX_MASTER
+		    	bool "Half-Duplex Master"
+			config BSP_CONFIG_SPI3_MODE_HALF_DUPLEX_SLAVE
+		    	bool "Half-Duplex Slave"
+			config BSP_CONFIG_SPI3_MODE_RX_ONLY_MASTER
+		    	bool "Receive Only Master"
+			config BSP_CONFIG_SPI3_MODE_RX_ONLY_SLAVE
+		    	bool "Receive Only Slave"
+			config BSP_CONFIG_SPI3_MODE_TX_ONLY_MASTER
+		    	bool "Transmit Only Master"
+			config BSP_CONFIG_SPI3_MODE_TX_ONLY_SLAVE
+		    	bool "Transmit Only Slave"
+		endchoice
+		
+		if !BSP_CONFIG_SPI3_MODE_DISABLE
+			choice
+		        prompt "Hardware NSS Signal"
+		        default BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_DISABLE
+		        
+				config BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_INPUT
+			    	bool "Hardware NSS Input Signal"
+				config BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_OUTPUT
+			    	bool "Hardware NSS Output Signal"
+			endchoice
+			
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+					choice
+				        prompt "Frame Format"
+				        default BSP_CONFIG_SPI3_FRAME_FORMAT_MOTOROLA
+				        
+				        config BSP_CONFIG_SPI3_FRAME_FORMAT_MOTOROLA
+				        	bool "Motorola"
+				    endchoice
+					choice
+				        prompt "Data Size"
+				        default BSP_CONFIG_SPI3_DATA_SIZE_8_BITS
+				        
+				        config BSP_CONFIG_SPI3_DATA_SIZE_8_BITS
+				        	bool "8 Bits"
+				        config BSP_CONFIG_SPI3_DATA_SIZE_16_BITS
+				        	bool "16 Bits"
+				    endchoice
+					choice
+				        prompt "First Bit"
+				        default BSP_CONFIG_SPI3_FIRST_BIT_MSB
+				        
+				        config BSP_CONFIG_SPI3_FIRST_BIT_MSB
+				        	bool "MSB First"
+				        #config BSP_CONFIG_SPI3_FIRST_BIT_LSB
+				        #	bool "LSB First"
+				    endchoice
+				endmenu
+				
+				menu "Clock Parameters"
+					choice
+				        prompt "Auto config timing by baudrate: baudrate = Fspiclk / (CPSDVR * (1 + SCR))"
+				        default BSP_CONFIG_SPI3_AUTO_BAUDRATE_ENABLE
+				        
+				        config BSP_CONFIG_SPI3_AUTO_BAUDRATE_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI3_AUTO_BAUDRATE_ENABLE
+				        	bool "Enable"
+				    endchoice
+
+					if BSP_CONFIG_SPI3_AUTO_BAUDRATE_ENABLE
+						config BSP_CONFIG_SPI3_BAUDRATE_MAX_HZ
+							int "Baud Rate (Hz)"
+							range 1 100000000
+							default 10000
+					endif
+					if BSP_CONFIG_SPI3_AUTO_BAUDRATE_DISABLE
+						config BSP_CONFIG_SPI3_CPSDVR
+							int "Clock predivision coefficient Value range 2-254, only Even number (CPSDVR for Baud Rate)"
+							range 2 254
+							default 16
+						config BSP_CONFIG_SPI3_SCR
+							int "Serial clock rate. (SCR for Baud Rate)"
+							range 0 255
+							default 7
+					endif
+					
+					choice
+				        prompt "Clock Polanty (CPOL)"
+				        default BSP_CONFIG_SPI3_CPOL_LOW
+				        
+				        config BSP_CONFIG_SPI3_CPOL_LOW
+				        	bool "Low"
+				        config BSP_CONFIG_SPI3_CPOL_HIGH
+				        	bool "High"
+				    endchoice
+					choice
+				        prompt "Clock Phase (CPHA)"
+				        default BSP_CONFIG_SPI3_CPHA_1_EDGE
+				        
+				        config BSP_CONFIG_SPI3_CPHA_1_EDGE
+				        	bool "1 Edge"
+				        config BSP_CONFIG_SPI3_CPHA_2_EDGE
+				        	bool "2 Edge"
+				    endchoice
+				endmenu
+				menu "Advanced Parameters"
+					choice
+				        prompt "CRC Calculation"
+				        default BSP_CONFIG_SPI3_CRC_CAL_DISABLE
+				        
+				        config BSP_CONFIG_SPI3_CRC_CAL_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI3_CRC_CAL_ENABLE
+				        	bool "Disable"
+				    endchoice
+				    if BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_DISABLE
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI3_NSS_SOFTWARE
+					        
+					        config BSP_CONFIG_SPI3_NSS_SOFTWARE
+					        	bool "Software"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_INPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI3_NSS_INPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI3_NSS_INPUT_HARDWARE
+					        	bool "Input Hardware"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_OUTPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI3_NSS_OUTPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI3_NSS_OUTPUT_HARDWARE
+					        	bool "Output Hardware"
+					    endchoice
+				    endif
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI3_PIN_GROUP_PB28_PB29_PB30_PB31
+			        
+					config BSP_CONFIG_SPI3_PIN_GROUP_PB28_PB29_PB30_PB31
+				    	bool "PB28 PB29 PB30 PB31"
+					config BSP_CONFIG_SPI3_PIN_GROUP_PB12_PB13_PB14_PB15
+				    	bool "PB12 PB13 PB14 PB15"
+				endchoice
+				
+				if BSP_CONFIG_SPI3_PIN_GROUP_PB28_PB29_PB30_PB31
+					menu "PB28"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB28_SPI3_SCK
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB28_SPI3_SCK
+						    	bool "SPI3_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB28_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB28_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB28_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB28_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB28_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB28_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB28_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB28_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_DISABLE
+					menu "PB29"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB29_SPI3_NSS
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB29_SPI3_NSS
+						    	bool "SPI3_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB29_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB29_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB29_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB29_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB29_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB29_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB29_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB29_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB30"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB30_SPI3_MOSI
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB30_SPI3_MOSI
+						    	bool "SPI3_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB30_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB30_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB30_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB30_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB30_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB30_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB30_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB30_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB31"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB31_SPI3_MISO
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB31_SPI3_MISO
+						    	bool "SPI3_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB31_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB31_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB31_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB31_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB31_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB31_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB31_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB31_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+				
+				if BSP_CONFIG_SPI3_PIN_GROUP_PB12_PB13_PB14_PB15
+					menu "PB12"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB12_SPI3_SCK
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB12_SPI3_SCK
+						    	bool "SPI3_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB12_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB12_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB12_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB12_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB12_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB12_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB12_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB12_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI3_HARD_NSS_SIGNAL_DISABLE
+					menu "PB13"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB13_SPI3_NSS
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB13_SPI3_NSS
+						    	bool "SPI3_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB13_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB13_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB13_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB13_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB13_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB13_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB13_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB13_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB14"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB14_SPI3_MOSI
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB14_SPI3_MOSI
+						    	bool "SPI3_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB14_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB14_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB14_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB14_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB14_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB14_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB14_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB14_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB15"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB15_SPI3_MISO
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB15_SPI3_MISO
+						    	bool "SPI3_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB15_OUT_LVL_NA
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB15_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB15_MODE
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB15_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB15_PP
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB15_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI3_PIN_GROUP_PB15_MAX_SPEED
+							config BSP_CONFIG_SPI3_PIN_GROUP_PB15_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+			endmenu
+		endif
+	endif
+	
+	config BSP_CONFIG_SPI4
+	    bool "Config SPI4"
+	    default n
+    if BSP_CONFIG_SPI4
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_SPI4_MODE_ASYNC
+	        
+			config BSP_CONFIG_SPI4_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_SPI4_MODE_FULL_DUPLEX_MASTER
+		    	bool "Full-Duplex Master"
+			config BSP_CONFIG_SPI4_MODE_FULL_DUPLEX_SLAVE
+		    	bool "Full-Duplex Slave"
+			config BSP_CONFIG_SPI4_MODE_HALF_DUPLEX_MASTER
+		    	bool "Half-Duplex Master"
+			config BSP_CONFIG_SPI4_MODE_HALF_DUPLEX_SLAVE
+		    	bool "Half-Duplex Slave"
+			config BSP_CONFIG_SPI4_MODE_RX_ONLY_MASTER
+		    	bool "Receive Only Master"
+			config BSP_CONFIG_SPI4_MODE_RX_ONLY_SLAVE
+		    	bool "Receive Only Slave"
+			config BSP_CONFIG_SPI4_MODE_TX_ONLY_MASTER
+		    	bool "Transmit Only Master"
+			config BSP_CONFIG_SPI4_MODE_TX_ONLY_SLAVE
+		    	bool "Transmit Only Slave"
+		endchoice
+		
+		if !BSP_CONFIG_SPI4_MODE_DISABLE
+			choice
+		        prompt "Hardware NSS Signal"
+		        default BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_DISABLE
+		        
+				config BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_DISABLE
+			    	bool "Disable"
+				config BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_INPUT
+			    	bool "Hardware NSS Input Signal"
+				config BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_OUTPUT
+			    	bool "Hardware NSS Output Signal"
+			endchoice
+			
+			menu "Parameter Settings"
+				menu "Basic Parameters"
+					choice
+				        prompt "Frame Format"
+				        default BSP_CONFIG_SPI4_FRAME_FORMAT_MOTOROLA
+				        
+				        config BSP_CONFIG_SPI4_FRAME_FORMAT_MOTOROLA
+				        	bool "Motorola"
+				    endchoice
+					choice
+				        prompt "Data Size"
+				        default BSP_CONFIG_SPI4_DATA_SIZE_8_BITS
+				        
+				        config BSP_CONFIG_SPI4_DATA_SIZE_8_BITS
+				        	bool "8 Bits"
+				        config BSP_CONFIG_SPI4_DATA_SIZE_16_BITS
+				        	bool "16 Bits"
+				    endchoice
+					choice
+				        prompt "First Bit"
+				        default BSP_CONFIG_SPI4_FIRST_BIT_MSB
+				        
+				        config BSP_CONFIG_SPI4_FIRST_BIT_MSB
+				        	bool "MSB First"
+				        #config BSP_CONFIG_SPI4_FIRST_BIT_LSB
+				        #	bool "LSB First"
+				    endchoice
+				endmenu
+				
+				menu "Clock Parameters"
+					choice
+				        prompt "Auto config timing by baudrate: baudrate = Fspiclk / (CPSDVR * (1 + SCR))"
+				        default BSP_CONFIG_SPI4_AUTO_BAUDRATE_ENABLE
+				        
+				        config BSP_CONFIG_SPI4_AUTO_BAUDRATE_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI4_AUTO_BAUDRATE_ENABLE
+				        	bool "Enable"
+				    endchoice
+
+					if BSP_CONFIG_SPI4_AUTO_BAUDRATE_ENABLE
+						config BSP_CONFIG_SPI4_BAUDRATE_MAX_HZ
+							int "Baud Rate (Hz)"
+							range 1 100000000
+							default 10000
+					endif
+					if BSP_CONFIG_SPI4_AUTO_BAUDRATE_DISABLE
+						config BSP_CONFIG_SPI4_CPSDVR
+							int "Clock predivision coefficient Value range 2-254, only Even number (CPSDVR for Baud Rate)"
+							range 2 254
+							default 16
+						config BSP_CONFIG_SPI4_SCR
+							int "Serial clock rate. (SCR for Baud Rate)"
+							range 0 255
+							default 7
+					endif
+					
+					choice
+				        prompt "Clock Polanty (CPOL)"
+				        default BSP_CONFIG_SPI4_CPOL_LOW
+				        
+				        config BSP_CONFIG_SPI4_CPOL_LOW
+				        	bool "Low"
+				        config BSP_CONFIG_SPI4_CPOL_HIGH
+				        	bool "High"
+				    endchoice
+					choice
+				        prompt "Clock Phase (CPHA)"
+				        default BSP_CONFIG_SPI4_CPHA_1_EDGE
+				        
+				        config BSP_CONFIG_SPI4_CPHA_1_EDGE
+				        	bool "1 Edge"
+				        config BSP_CONFIG_SPI4_CPHA_2_EDGE
+				        	bool "2 Edge"
+				    endchoice
+				endmenu
+				menu "Advanced Parameters"
+					choice
+				        prompt "CRC Calculation"
+				        default BSP_CONFIG_SPI4_CRC_CAL_DISABLE
+				        
+				        config BSP_CONFIG_SPI4_CRC_CAL_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_SPI4_CRC_CAL_ENABLE
+				        	bool "Disable"
+				    endchoice
+				    if BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_DISABLE
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI4_NSS_SOFTWARE
+					        
+					        config BSP_CONFIG_SPI4_NSS_SOFTWARE
+					        	bool "Software"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_INPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI4_NSS_INPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI4_NSS_INPUT_HARDWARE
+					        	bool "Input Hardware"
+					    endchoice
+				    endif
+				    if BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_OUTPUT
+						choice
+					        prompt "NSS Signal Type"
+					        default BSP_CONFIG_SPI4_NSS_OUTPUT_HARDWARE
+					        
+					        config BSP_CONFIG_SPI4_NSS_OUTPUT_HARDWARE
+					        	bool "Output Hardware"
+					    endchoice
+				    endif
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_SPI4_PIN_GROUP_PB27_PB28_PB29_PB30
+			        
+					config BSP_CONFIG_SPI4_PIN_GROUP_PB27_PB28_PB29_PB30
+				    	bool "PB27 PB28 PB29 PB30"
+				endchoice
+								
+				if BSP_CONFIG_SPI4_PIN_GROUP_PB27_PB28_PB29_PB30
+					menu "PB27"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB27_SPI4_SCK
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB27_SPI4_SCK
+						    	bool "SPI4_SCK"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB27_OUT_LVL_NA
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB27_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB27_MODE
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB27_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB27_PP
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB27_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB27_MAX_SPEED
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB27_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					if !BSP_CONFIG_SPI4_HARD_NSS_SIGNAL_DISABLE
+					menu "PB28"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB28_SPI4_NSS
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB28_SPI4_NSS
+						    	bool "SPI4_NSS"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB28_OUT_LVL_NA
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB28_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB28_MODE
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB28_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB28_PP
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB28_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB28_MAX_SPEED
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB28_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					endif
+					menu "PB29"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB29_SPI4_MOSI
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB29_SPI4_MOSI
+						    	bool "SPI4_MOSI"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB29_OUT_LVL_NA
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB29_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB29_MODE
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB29_MODE
+						    	bool "Alternate Function Push Pull"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB29_PP
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB29_PP
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB29_MAX_SPEED
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB29_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB30"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB30_SPI4_MISO
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB30_SPI4_MISO
+						    	bool "SPI4_MISO"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB30_OUT_LVL_NA
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB30_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB30_MODE
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB30_MODE
+						    	bool "Alternate Function Input"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB30_PP
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB30_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_SPI4_PIN_GROUP_PB30_MAX_SPEED
+							config BSP_CONFIG_SPI4_PIN_GROUP_PB30_MAX_SPEED
+						    	bool "n/a"
+						endchoice
+					endmenu
+				endif
+			endmenu
+		endif
+	endif
+	endif #BSP_CONFIG_CHIP_GC9005
+	
+	
+endif
+endmenu
+#SPI config end

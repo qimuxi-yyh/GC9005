@@ -1,0 +1,62 @@
+##############################################################################################
+##############################################################################################
+CC       = $(CROSS_PREFIX)gcc
+TOPDIR = $(shell pwd)/..
+INC_PATH = $(INCLUDE)
+INC_PATH += -I$(TOPDIR)/hugeic/utils \
+		   -I$(TOPDIR)/hugeic \
+		   -I$(TOPDIR)/hugeic/hgic_smac/umac \
+		   -I$(TOPDIR)/components/kernel/source/freertos/include/freertos \
+		   -I$(TOPDIR)/components/kernel/source/include \
+		   -I$(TOPDIR)/components/kernel/source/arch/mips/include \
+		   -I$(TOPDIR)/components/kernel/source/third_party/linux/include \
+		   -I$(TOPDIR)/components/kernel/source/freertos/include \
+		   -I$(TOPDIR)/components/kernel/source/third_party/nuttx/include \
+		   -I$(TOPDIR)/components/kernel/source/third_party \
+		   -I$(TOPDIR)/components/kernel/source/include/uapi \
+		   -I$(TOPDIR)/components/kernel/source/lib/easylogger/inc \
+		   -I$(TOPDIR)/components/newlib/newlib/porting/include \
+		   -I$(TOPDIR)/components/kernel/source/net/lwip-2.1.2/porting/include \
+		   -I$(TOPDIR)/components/kernel/source/net/lwip-2.1.2/porting/include/arch \
+		   -I$(TOPDIR)/components/kernel/source/third_party/lwip-2.1.2/src/include \
+		   -I$(TOPDIR)/components/kernel/source/third_party/lwip-2.1.2/src/include/netif \
+		   -I$(TOPDIR)/components/kernel/source/third_party/lwip-contrib-2.1.0/ports/freertos/include \
+		   -I$(TOPDIR)/components/kernel/source/net/include \
+		   -I$(TOPDIR)/components/kernel/source/arch/mips/include/uapi \
+		   -I$(TOPDIR)components/newlib/source/mips-mti-elf/usr/include_fix \
+		   -I$(TOPDIR)/output/include/
+
+C_CFLAGS = $(CFLAGS) $(INC_PATH) -DHGIC_SMAC -DCONFIG_HGIC_UMAC
+
+##########################################################################
+#obj文件名前缀
+PREFIX = hgics
+
+#需要编译的源文件
+obj_src = porting/$(PORTING)/msg_queue.c \
+        porting/$(PORTING)/mutex.c \
+        porting/$(PORTING)/semaphore.c \
+        porting/$(PORTING)/timer.c \
+        porting/$(PORTING)/workqueue.c \
+	    porting/$(PORTING)/wifi_dev.c \
+	    porting/$(PORTING)/common.c \
+		porting/$(PORTING)/firmware.c \
+	    porting/$(PORTING)/hgics_test.c \
+	    porting/$(PORTING)/usb.c \
+		porting/$(PORTING)/tcp_test.c \
+
+##############################################################################
+obj_list = $(patsubst %.c, %.o, $(obj_src))
+
+#build rule
+.PHONY: all OBJS
+
+all: OBJS
+
+OBJS: $(obj_list)
+	echo $(obj_list) > porting.list
+
+%.o:%.c
+	echo "$@ $<"
+	$(CC) -c -g $(C_CFLAGS) -o $@ $<
+

@@ -1,0 +1,43 @@
+mainmenu "RT-Thread Configuration"
+
+config BSP_DIR
+    string
+    option env="BSP_ROOT"
+    default ""
+
+config RTT_DIR
+    string
+    option env="RTT_ROOT"
+    default "../../rt-thread"      # 改为英文句点
+
+config PKGS_DIR
+    string
+    option env="PKGS_ROOT"
+    default "packages"
+    
+config BOARD_DIR
+    string
+    default "../../board"      # 改为英文句点
+    
+config LIB_DIR
+    string
+    default "../../libraries"      # 改为英文句点
+
+config APP_DIR
+    string
+    default "applications"      # 改为英文句点
+config SOC_GC9005
+    bool
+    select ARCH_RISCV32
+    select RT_USING_COMPONENTS_INIT
+    select RT_USING_USER_MAIN
+    default y
+config RUN_BOOT_CPU0_CPU1
+	int 
+	default 2
+source "$RTT_DIR/Kconfig"
+source "$PKGS_DIR/Kconfig"
+source "$BOARD_DIR/Kconfig"
+source "$LIB_DIR/Kconfig"
+source "$LIB_DIR/Bsp_Config/Kconfig"
+source "$APP_DIR/Kconfig"

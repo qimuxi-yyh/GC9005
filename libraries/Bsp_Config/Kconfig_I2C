@@ -1,0 +1,1168 @@
+menu "I2C Config"
+config BSP_CONFIG_I2C
+    bool "Config I2C"
+    default n
+if BSP_CONFIG_I2C
+
+	config BSP_CONFIG_I2C0
+	    bool "Config I2C0"
+	    default n
+    if BSP_CONFIG_I2C0
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_I2C0_MODE_DISABLE
+	        
+			config BSP_CONFIG_I2C0_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_I2C0_MODE_I2C
+		    	bool "I2C"
+			config BSP_CONFIG_I2C0_MODE_SMBUS_ALERT
+		    	bool "SMBus-Alert-mode"
+			config BSP_CONFIG_I2C0_MODE_SMBUS_TWO_WIRE_INTERFACE
+		    	bool "SMBus-two-wire-interface"
+		endchoice
+		
+		if BSP_CONFIG_I2C0_MODE_I2C
+			menu "Parameter Settings"
+				menu "Master Features"
+					choice
+				        prompt "I2C Speed Mode"
+				        default BSP_CONFIG_I2C0_SPEED_STANDARD
+				        
+				        config BSP_CONFIG_I2C0_SPEED_STANDARD
+				        	bool "Standard Mode. (100 Kbit/s)"
+				        config BSP_CONFIG_I2C0_SPEED_FAST
+				        	bool "Fast Mode. (less than 400 Kbit/s)"
+				        config BSP_CONFIG_I2C0_SPEED_FASTPLUS
+				        	bool "Fast Plus Mode. (less than 1000 Kbit/s)"
+				        config BSP_CONFIG_I2C0_SPEED_HIGH
+				        	bool "High Mode. (3400 Kbit/s)"
+				    endchoice
+					config BSP_CONFIG_I2C0_CLOCK
+						int "I2C Clock Speed (Hz)"
+						range 1 100000000
+						default 10000
+				endmenu
+				menu "Slave Features"
+					choice
+				        prompt "Clock No Stretch Mode"
+				        default BSP_CONFIG_I2C0_CLOCK_NO_STRETCH_MODE_DISBALE
+				        
+				        config BSP_CONFIG_I2C0_CLOCK_NO_STRETCH_MODE_DISBALE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C0_CLOCK_NO_STRETCH_MODE_ENABLE
+				        	bool "Enable"
+				    endchoice
+					choice
+				        prompt "Primary Address Length selection"
+				        default BSP_CONFIG_I2C0_PRI_ADDR_7BIT
+				        
+				        config BSP_CONFIG_I2C0_PRI_ADDR_7BIT
+				        	bool "7-bit"
+				        config BSP_CONFIG_I2C0_PRI_ADDR_10BIT
+				        	bool "10-bit"
+				    endchoice
+					choice
+				        prompt "Dual Address Acknowledged"
+				        default BSP_CONFIG_I2C0_DUAL_ADDR_DISABLE
+				        
+				        config BSP_CONFIG_I2C0_DUAL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C0_DUAL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+					config BSP_CONFIG_I2C0_SLAVE_ADDR1
+						hex "Primary slave address"
+						range 0x1 0xFF
+						default 0x71
+				    if BSP_CONFIG_I2C0_DUAL_ADDR_ENABLE
+						config BSP_CONFIG_I2C0_SLAVE_ADDR2
+							hex "Secondary slave address"
+							range 0x1 0xFF
+							default 0x72
+				    endif
+					choice
+				        prompt "General Call address detection"
+				        default BSP_CONFIG_I2C0_GENERAL_CALL_ADDR_ENABLE
+				        
+				        config BSP_CONFIG_I2C0_GENERAL_CALL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C0_GENERAL_CALL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				#***GC9002******************************************************************************
+				if BSP_CONFIG_CHIP_GC9002
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_I2C0_PIN_GROUP_PB14_PB15
+			        
+					config BSP_CONFIG_I2C0_PIN_GROUP_PB14_PB15
+				    	bool "PB14 and PB15"
+				endchoice
+				
+				if BSP_CONFIG_I2C0_PIN_GROUP_PB14_PB15
+					menu "PB15"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB15_I2C0_SCL
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB15_I2C0_SCL
+						    	bool "I2C0_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB15_OUT_LVL_NA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB15_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB15_MODE
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB15_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB15_PP
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB15_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB15_MAX_SPEED
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB15_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB14"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB14_I2C0_SDA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB14_I2C0_SDA
+						    	bool "I2C0_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB14_OUT_LVL_NA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB14_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB14_MODE
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB14_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB14_PP
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB14_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB14_MAX_SPEED
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB14_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9002
+				
+				#***GC9005******************************************************************************
+				if BSP_CONFIG_CHIP_GC9005
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_I2C0_PIN_GROUP_PB0_PB1
+			        
+					config BSP_CONFIG_I2C0_PIN_GROUP_PB0_PB1
+				    	bool "PB0 and PB1"
+					config BSP_CONFIG_I2C0_PIN_GROUP_PC4_PC5
+				    	bool "PC4 and PC5"
+				endchoice
+				
+				if BSP_CONFIG_I2C0_PIN_GROUP_PB0_PB1
+					menu "PB0"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB0_I2C0_SCL
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB0_I2C0_SCL
+						    	bool "I2C0_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB0_OUT_LVL_NA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB0_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB0_MODE
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB0_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB0_PP
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB0_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB0_MAX_SPEED
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB0_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB1"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB1_I2C0_SDA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB1_I2C0_SDA
+						    	bool "I2C0_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB1_OUT_LVL_NA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB1_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB1_MODE
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB1_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB1_PP
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB1_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PB1_MAX_SPEED
+							config BSP_CONFIG_I2C0_PIN_GROUP_PB1_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_I2C0_PIN_GROUP_PC4_PC5
+					menu "PC4"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC4_I2C0_SCL
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC4_I2C0_SCL
+						    	bool "I2C0_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC4_OUT_LVL_NA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC4_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC4_MODE
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC4_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC4_PP
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC4_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC4_MAX_SPEED
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC4_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PC5"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC5_I2C0_SDA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC5_I2C0_SDA
+						    	bool "I2C0_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC5_OUT_LVL_NA
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC5_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC5_MODE
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC5_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC5_PP
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC5_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C0_PIN_GROUP_PC5_MAX_SPEED
+							config BSP_CONFIG_I2C0_PIN_GROUP_PC5_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9005
+				
+			endmenu
+		endif
+	endif
+	
+	config BSP_CONFIG_I2C1
+	    bool "Config I2C1"
+	    default n
+    if BSP_CONFIG_I2C1
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_I2C1_MODE_DISABLE
+	        
+			config BSP_CONFIG_I2C1_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_I2C1_MODE_I2C
+		    	bool "I2C"
+			config BSP_CONFIG_I2C1_MODE_SMBUS_ALERT
+		    	bool "SMBus-Alert-mode"
+			config BSP_CONFIG_I2C1_MODE_SMBUS_TWO_WIRE_INTERFACE
+		    	bool "SMBus-two-wire-interface"
+		endchoice
+		
+		if BSP_CONFIG_I2C1_MODE_I2C
+			menu "Parameter Settings"
+				menu "Master Features"
+					choice
+				        prompt "I2C Speed Mode"
+				        default BSP_CONFIG_I2C1_SPEED_STANDARD
+				        
+				        config BSP_CONFIG_I2C1_SPEED_STANDARD
+				        	bool "Standard Mode. (100 Kbit/s)"
+				        config BSP_CONFIG_I2C1_SPEED_FAST
+				        	bool "Fast Mode. (less than 400 Kbit/s)"
+				        config BSP_CONFIG_I2C1_SPEED_FASTPLUS
+				        	bool "Fast Plus Mode. (less than 1000 Kbit/s)"
+				        config BSP_CONFIG_I2C1_SPEED_HIGH
+				        	bool "High Mode. (3400 Kbit/s)"
+				    endchoice
+					config BSP_CONFIG_I2C1_CLOCK
+						int "I2C Clock Speed (Hz)"
+						range 1 100000000
+						default 10000
+				endmenu
+				menu "Slave Features"
+					choice
+				        prompt "Clock No Stretch Mode"
+				        default BSP_CONFIG_I2C1_CLOCK_NO_STRETCH_MODE_DISBALE
+				        
+				        config BSP_CONFIG_I2C1_CLOCK_NO_STRETCH_MODE_DISBALE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C1_CLOCK_NO_STRETCH_MODE_ENABLE
+				        	bool "Enable"
+				    endchoice
+					choice
+				        prompt "Primary Address Length selection"
+				        default BSP_CONFIG_I2C1_PRI_ADDR_7BIT
+				        
+				        config BSP_CONFIG_I2C1_PRI_ADDR_7BIT
+				        	bool "7-bit"
+				        config BSP_CONFIG_I2C1_PRI_ADDR_10BIT
+				        	bool "10-bit"
+				    endchoice
+					choice
+				        prompt "Dual Address Acknowledged"
+				        default BSP_CONFIG_I2C1_DUAL_ADDR_DISABLE
+				        
+				        config BSP_CONFIG_I2C1_DUAL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C1_DUAL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+					config BSP_CONFIG_I2C1_SLAVE_ADDR1
+						hex "Primary slave address"
+						range 0x1 0xFF
+						default 0x71
+				    if BSP_CONFIG_I2C1_DUAL_ADDR_ENABLE
+						config BSP_CONFIG_I2C1_SLAVE_ADDR2
+							hex "Secondary slave address"
+							range 0x1 0xFF
+							default 0x72
+				    endif
+					choice
+				        prompt "General Call address detection"
+				        default BSP_CONFIG_I2C1_GENERAL_CALL_ADDR_ENABLE
+				        
+				        config BSP_CONFIG_I2C1_GENERAL_CALL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C1_GENERAL_CALL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				if BSP_CONFIG_CHIP_GC9002
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_I2C1_PIN_GROUP_PA6_PA7
+			        
+					config BSP_CONFIG_I2C1_PIN_GROUP_PA6_PA7
+				    	bool "PA6 and PA7"
+				endchoice
+				
+				if BSP_CONFIG_I2C1_PIN_GROUP_PA6_PA7
+					menu "PA7"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA7_I2C1_SCL
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA7_I2C1_SCL
+						    	bool "I2C1_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA7_OUT_LVL_NA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA7_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA7_MODE
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA7_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA7_PP
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA7_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA7_MAX_SPEED
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA7_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PA6"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA6_I2C1_SDA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA6_I2C1_SDA
+						    	bool "I2C1_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA6_OUT_LVL_NA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA6_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA6_MODE
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA6_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA6_PP
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA6_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PA6_MAX_SPEED
+							config BSP_CONFIG_I2C1_PIN_GROUP_PA6_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9002
+				
+				if BSP_CONFIG_CHIP_GC9005
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_I2C1_PIN_GROUP_PB18_PB19
+			        
+					config BSP_CONFIG_I2C1_PIN_GROUP_PB18_PB19
+				    	bool "PB18 and PB19"
+					config BSP_CONFIG_I2C1_PIN_GROUP_PB2_PB3
+				    	bool "PB2 and PB3"
+				endchoice
+				
+				if BSP_CONFIG_I2C1_PIN_GROUP_PB18_PB19
+					menu "PB18"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB18_I2C1_SCL
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB18_I2C1_SCL
+						    	bool "I2C1_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB18_OUT_LVL_NA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB18_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB18_MODE
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB18_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB18_PP
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB18_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB18_MAX_SPEED
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB18_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB19"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB19_I2C1_SDA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB19_I2C1_SDA
+						    	bool "I2C1_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB19_OUT_LVL_NA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB19_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB19_MODE
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB19_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB19_PP
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB19_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB19_MAX_SPEED
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB19_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_I2C1_PIN_GROUP_PB2_PB3
+					menu "PB2"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB2_I2C1_SCL
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB2_I2C1_SCL
+						    	bool "I2C1_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB2_OUT_LVL_NA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB2_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB2_MODE
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB2_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB2_PP
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB2_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB2_MAX_SPEED
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB2_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB3"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB3_I2C1_SDA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB3_I2C1_SDA
+						    	bool "I2C1_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB3_OUT_LVL_NA
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB3_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB3_MODE
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB3_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB3_PP
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB3_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C1_PIN_GROUP_PB3_MAX_SPEED
+							config BSP_CONFIG_I2C1_PIN_GROUP_PB3_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				endif #BSP_CONFIG_CHIP_GC9005
+				
+			endmenu
+		endif
+	endif
+	
+	if BSP_CONFIG_CHIP_GC9005
+	config BSP_CONFIG_I2C2
+	    bool "Config I2C2"
+	    default n
+    if BSP_CONFIG_I2C2
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_I2C2_MODE_DISABLE
+	        
+			config BSP_CONFIG_I2C2_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_I2C2_MODE_I2C
+		    	bool "I2C"
+			config BSP_CONFIG_I2C2_MODE_SMBUS_ALERT
+		    	bool "SMBus-Alert-mode"
+			config BSP_CONFIG_I2C2_MODE_SMBUS_TWO_WIRE_INTERFACE
+		    	bool "SMBus-two-wire-interface"
+		endchoice
+		
+		if BSP_CONFIG_I2C2_MODE_I2C
+			menu "Parameter Settings"
+				menu "Master Features"
+					choice
+				        prompt "I2C Speed Mode"
+				        default BSP_CONFIG_I2C2_SPEED_STANDARD
+				        
+				        config BSP_CONFIG_I2C2_SPEED_STANDARD
+				        	bool "Standard Mode. (100 Kbit/s)"
+				        config BSP_CONFIG_I2C2_SPEED_FAST
+				        	bool "Fast Mode. (less than 400 Kbit/s)"
+				        config BSP_CONFIG_I2C2_SPEED_FASTPLUS
+				        	bool "Fast Plus Mode. (less than 1000 Kbit/s)"
+				        config BSP_CONFIG_I2C2_SPEED_HIGH
+				        	bool "High Mode. (3400 Kbit/s)"
+				    endchoice
+					config BSP_CONFIG_I2C2_CLOCK
+						int "I2C Clock Speed (Hz)"
+						range 1 100000000
+						default 10000
+				endmenu
+				menu "Slave Features"
+					choice
+				        prompt "Clock No Stretch Mode"
+				        default BSP_CONFIG_I2C2_CLOCK_NO_STRETCH_MODE_DISBALE
+				        
+				        config BSP_CONFIG_I2C2_CLOCK_NO_STRETCH_MODE_DISBALE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C2_CLOCK_NO_STRETCH_MODE_ENABLE
+				        	bool "Enable"
+				    endchoice
+					choice
+				        prompt "Primary Address Length selection"
+				        default BSP_CONFIG_I2C2_PRI_ADDR_7BIT
+				        
+				        config BSP_CONFIG_I2C2_PRI_ADDR_7BIT
+				        	bool "7-bit"
+				        config BSP_CONFIG_I2C2_PRI_ADDR_10BIT
+				        	bool "10-bit"
+				    endchoice
+					choice
+				        prompt "Dual Address Acknowledged"
+				        default BSP_CONFIG_I2C2_DUAL_ADDR_DISABLE
+				        
+				        config BSP_CONFIG_I2C2_DUAL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C2_DUAL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+					config BSP_CONFIG_I2C2_SLAVE_ADDR1
+						hex "Primary slave address"
+						range 0x1 0xFF
+						default 0x71
+				    if BSP_CONFIG_I2C2_DUAL_ADDR_ENABLE
+						config BSP_CONFIG_I2C2_SLAVE_ADDR2
+							hex "Secondary slave address"
+							range 0x1 0xFF
+							default 0x72
+				    endif
+					choice
+				        prompt "General Call address detection"
+				        default BSP_CONFIG_I2C2_GENERAL_CALL_ADDR_ENABLE
+				        
+				        config BSP_CONFIG_I2C2_GENERAL_CALL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C2_GENERAL_CALL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_I2C2_PIN_GROUP_PB10_PB11
+			        
+					config BSP_CONFIG_I2C2_PIN_GROUP_PB10_PB11
+				    	bool "PB10 and PB11"
+					config BSP_CONFIG_I2C2_PIN_GROUP_PB20_PB21
+				    	bool "PB20 and PB21"
+				endchoice
+				
+				if BSP_CONFIG_I2C2_PIN_GROUP_PB10_PB11
+					menu "PB10"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB10_I2C2_SCL
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB10_I2C2_SCL
+						    	bool "I2C2_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB10_OUT_LVL_NA
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB10_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB10_MODE
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB10_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB10_PP
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB10_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB10_MAX_SPEED
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB10_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB11"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB11_I2C2_SDA
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB11_I2C2_SDA
+						    	bool "I2C2_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB11_OUT_LVL_NA
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB11_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB11_MODE
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB11_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB11_PP
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB11_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB11_MAX_SPEED
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB11_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_I2C2_PIN_GROUP_PB20_PB21
+					menu "PB20"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB20_I2C2_SCL
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB20_I2C2_SCL
+						    	bool "I2C2_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB20_OUT_LVL_NA
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB20_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB20_MODE
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB20_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB20_PP
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB20_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB20_MAX_SPEED
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB20_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB21"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB21_I2C2_SDA
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB21_I2C2_SDA
+						    	bool "I2C2_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB21_OUT_LVL_NA
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB21_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB21_MODE
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB21_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB21_PP
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB21_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C2_PIN_GROUP_PB21_MAX_SPEED
+							config BSP_CONFIG_I2C2_PIN_GROUP_PB21_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				
+			endmenu
+		endif
+	endif
+	
+	config BSP_CONFIG_I2C3
+	    bool "Config I2C3"
+	    default n
+    if BSP_CONFIG_I2C3
+		choice
+	        prompt "Mode"
+	        default BSP_CONFIG_I2C3_MODE_DISABLE
+	        
+			config BSP_CONFIG_I2C3_MODE_DISABLE
+		    	bool "Disable"
+			config BSP_CONFIG_I2C3_MODE_I2C
+		    	bool "I2C"
+			config BSP_CONFIG_I2C3_MODE_SMBUS_ALERT
+		    	bool "SMBus-Alert-mode"
+			config BSP_CONFIG_I2C3_MODE_SMBUS_TWO_WIRE_INTERFACE
+		    	bool "SMBus-two-wire-interface"
+		endchoice
+		
+		if BSP_CONFIG_I2C3_MODE_I2C
+			menu "Parameter Settings"
+				menu "Master Features"
+					choice
+				        prompt "I2C Speed Mode"
+				        default BSP_CONFIG_I2C3_SPEED_STANDARD
+				        
+				        config BSP_CONFIG_I2C3_SPEED_STANDARD
+				        	bool "Standard Mode. (100 Kbit/s)"
+				        config BSP_CONFIG_I2C3_SPEED_FAST
+				        	bool "Fast Mode. (less than 400 Kbit/s)"
+				        config BSP_CONFIG_I2C3_SPEED_FASTPLUS
+				        	bool "Fast Plus Mode. (less than 1000 Kbit/s)"
+				        config BSP_CONFIG_I2C3_SPEED_HIGH
+				        	bool "High Mode. (3400 Kbit/s)"
+				    endchoice
+					config BSP_CONFIG_I2C3_CLOCK
+						int "I2C Clock Speed (Hz)"
+						range 1 100000000
+						default 10000
+				endmenu
+				menu "Slave Features"
+					choice
+				        prompt "Clock No Stretch Mode"
+				        default BSP_CONFIG_I2C3_CLOCK_NO_STRETCH_MODE_DISBALE
+				        
+				        config BSP_CONFIG_I2C3_CLOCK_NO_STRETCH_MODE_DISBALE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C3_CLOCK_NO_STRETCH_MODE_ENABLE
+				        	bool "Enable"
+				    endchoice
+					choice
+				        prompt "Primary Address Length selection"
+				        default BSP_CONFIG_I2C3_PRI_ADDR_7BIT
+				        
+				        config BSP_CONFIG_I2C3_PRI_ADDR_7BIT
+				        	bool "7-bit"
+				        config BSP_CONFIG_I2C3_PRI_ADDR_10BIT
+				        	bool "10-bit"
+				    endchoice
+					choice
+				        prompt "Dual Address Acknowledged"
+				        default BSP_CONFIG_I2C3_DUAL_ADDR_DISABLE
+				        
+				        config BSP_CONFIG_I2C3_DUAL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C3_DUAL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+					config BSP_CONFIG_I2C3_SLAVE_ADDR1
+						hex "Primary slave address"
+						range 0x1 0xFF
+						default 0x71
+				    if BSP_CONFIG_I2C3_DUAL_ADDR_ENABLE
+						config BSP_CONFIG_I2C3_SLAVE_ADDR2
+							hex "Secondary slave address"
+							range 0x1 0xFF
+							default 0x72
+				    endif
+					choice
+				        prompt "General Call address detection"
+				        default BSP_CONFIG_I2C3_GENERAL_CALL_ADDR_ENABLE
+				        
+				        config BSP_CONFIG_I2C3_GENERAL_CALL_ADDR_DISABLE
+				        	bool "Disable"
+				        config BSP_CONFIG_I2C3_GENERAL_CALL_ADDR_ENABLE
+				        	bool "Enable"
+				    endchoice
+				endmenu
+			endmenu
+			
+			menu "User Constants"
+			
+			endmenu
+			
+			menu "NMSIS Settings"
+			
+			endmenu
+			
+			menu "DMA Settings"
+			
+			endmenu
+			
+			menu "GPIO Settings"
+				choice
+			        prompt "Pin group Select"
+			        default BSP_CONFIG_I2C3_PIN_GROUP_PC18_PC19
+			        
+					config BSP_CONFIG_I2C3_PIN_GROUP_PC18_PC19
+				    	bool "PC18 and PC19"
+					config BSP_CONFIG_I2C3_PIN_GROUP_PB2_PB3
+				    	bool "PB2 and PB3"
+				endchoice
+				
+				if BSP_CONFIG_I2C3_PIN_GROUP_PC18_PC19
+					menu "PC18"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC18_I2C3_SCL
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC18_I2C3_SCL
+						    	bool "I2C3_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC18_OUT_LVL_NA
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC18_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC18_MODE
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC18_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC18_PP
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC18_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC18_MAX_SPEED
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC18_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PC19"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC19_I2C3_SDA
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC19_I2C3_SDA
+						    	bool "I2C3_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC19_OUT_LVL_NA
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC19_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC19_MODE
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC19_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC19_PP
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC19_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PC19_MAX_SPEED
+							config BSP_CONFIG_I2C3_PIN_GROUP_PC19_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				if BSP_CONFIG_I2C3_PIN_GROUP_PB2_PB3
+					menu "PB2"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB2_I2C3_SCL
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB2_I2C3_SCL
+						    	bool "I2C3_SCL"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB2_OUT_LVL_NA
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB2_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB2_MODE
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB2_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB2_PP
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB2_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB2_MAX_SPEED
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB2_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+					menu "PB3"
+						choice
+					        prompt "Signal on Pin"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB3_I2C3_SDA
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB3_I2C3_SDA
+						    	bool "I2C3_SDA"
+						endchoice
+						choice
+					        prompt "GPIO output level"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB3_OUT_LVL_NA
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB3_OUT_LVL_NA
+						    	bool "n/a"
+						endchoice
+						choice
+					        prompt "GPIO mode"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB3_MODE
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB3_MODE
+						    	bool "Alternate Function Open Drain"
+						endchoice
+						choice
+					        prompt "GPIO Pull-up/Pull-down"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB3_PP
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB3_PP
+						    	bool "No pull-up and no pull-down"
+						endchoice
+						choice
+					        prompt "Maximum output speed"
+					        default BSP_CONFIG_I2C3_PIN_GROUP_PB3_MAX_SPEED
+							config BSP_CONFIG_I2C3_PIN_GROUP_PB3_MAX_SPEED
+						    	bool "High"
+						endchoice
+					endmenu
+				endif
+				
+			endmenu
+		endif
+	endif
+	endif #BSP_CONFIG_CHIP_GC9005
+	
+	
+endif
+endmenu
+#I2C config end

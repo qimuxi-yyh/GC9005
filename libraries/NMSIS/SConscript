@@ -1,0 +1,31 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd]
+inc     += [os.path.join(cwd, 'Device/GC9005/Include')]
+inc     += [os.path.join(cwd, 'Include')]
+inc     += [os.path.join(cwd, 'Lib')]
+src     = Glob('Device/GC9005/Source/*.c')
+src     += Glob('Device/GC9005/Source/Stubs/*.c')
+src     += Glob('Lib/GCC/*.c')
+src     += Glob('Lib/*.c')
+run_boot_app = GetDepend('RUN_BOOT_CPU0_CPU1')
+print("DEBUG: RUN_BOOT_APP =", run_boot_app, "type:", type(run_boot_app))
+if run_boot_app == 0:
+	src += Glob('Device/GC9005/Source/gcc/startup_gc9005_bootloader.S')
+elif run_boot_app == 1:
+	src += Glob('Device/GC9005/Source/gcc/startup_gc9005.S')
+
+else:
+
+	src += Glob('Device/GC9005/Source/gcc/startup_gc9005_cpu1.S')
+	
+CPPPATH = inc
+
+
+CPPDEFINES = ['__IDE_RV_CORE=n600f', 'CHIP_GC9005']# Global macro definition
+group = DefineGroup('NMSIS_SOC_GC9005', src, depend = ['SOC_GC9005'], CPPDEFINES = CPPDEFINES, CPPPATH = CPPPATH)
+
+Return('group')

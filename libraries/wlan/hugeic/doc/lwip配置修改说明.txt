@@ -1,0 +1,20 @@
+lwip 涉及网络性能的配置修改说明：【以下各个宏定义可以直接在 project_config.h 中进行重定义】
+
+1.MEMP_NUM_PBUF: 该参数为lwip供TX使用的pbuf结构体个数。
+                 在LIWP初始化时预申请，主要影响LWIP的TX性能，该参数越大，lwip TX性能越好。
+				 消耗的资源为：MEMP_NUM_PBUF * sizeof(struct pbuf)
+
+2.PBUF_POOL_SIZE: 该参数为lwip供RX使用PBUF_POOL的个数。
+                  在LIWP初始化时预申请，主要影响LWIP的RX性能，该参数越大，lwip RX性能越好。
+				  消耗的资源为：PBUF_POOL_SIZE * PBUF_POOL_BUFSIZE
+
+3.TCP_SND_BUF:  该参数为TCP发送buff的大小，不可大于65535，主要影响LWIP的tcp TX性能，该参数越大，lwip TX性能越好。
+                注意 TCP_SND_BUF 不可 大于实际可用的buffer。
+
+4.MEMP_NUM_TCP_SEG: 改参数为lwip tcp segment最大个数，该值应该 >= TCP_SND_BUF/TCP_MSS。
+                    除非TCP_SND_BUF足够大，否则不需要修改这个值。
+
+5.TCP_WND：该参数为TCP 接收窗口的大小，主要影响 LWIP 的tcp rx性能，该参数需要根据需要调整。
+
+6.LWIP_WND_SCALE & TCP_RCV_SCALE: 打开TCP WINDOW SCALE, 可提升tcp TX/RX 性能，该参数需要根据需要调整。
+

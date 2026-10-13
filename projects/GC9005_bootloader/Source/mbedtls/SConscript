@@ -1,0 +1,14 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd = GetCurrentDir()
+inc = [cwd+'/src',cwd+'/include',cwd+'/include/mbedtls',cwd+'/include/psa']
+
+src = Glob('src/*.c')
+
+CPPPATH = inc
+
+group = DefineGroup('Source_mbedtls', src, depend = [''], CPPPATH = CPPPATH)
+
+Return('group')

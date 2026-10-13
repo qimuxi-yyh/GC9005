@@ -1,0 +1,392 @@
+# RT-Thread building script for component
+
+from building import *
+import os
+import shutil
+import re
+
+def bytes_to_ksz(n):
+    if n % 0x100000 == 0:
+        return str(n // 0x100000) + 'M'
+    elif n % 0x400 == 0:
+        return str(n // 0x400) + 'k'
+    else:
+        return str(n)
+
+cwd = GetCurrentDir()
+src = Glob('*.c')
+CPPPATH = [cwd]
+run_boot_app = GetDepend('RUN_BOOT_CPU0_CPU1')
+if run_boot_app==0:
+    if GetDepend('SOC_GC9005_LINK_CUSTOM_CONFIG'):
+        config_dir = cwd
+        src_boot  = config_dir + '/CONFIG/gcc_gc9005_flashxip_boot.ld'
+        src_cpu0  = config_dir + '/CONFIG/gcc_gc9005_flashxip_cpu0.lds'
+        src_cpu1  = config_dir + '/CONFIG/gcc_gc9005_flashxip_cpu1.ld'
+        dst_boot  = config_dir + '/gcc_gc9005_flashxip_boot.ld'
+        dst_cpu0  = config_dir + '/gcc_gc9005_flashxip_cpu0.lds'
+        dst_cpu1  = config_dir + '/gcc_gc9005_flashxip_cpu1.ld'
+
+        if os.path.exists(dst_boot):
+            os.remove(dst_boot)
+        else:
+            print("dst_boot not exists, skip remove")
+        shutil.copy(src_boot, dst_boot)
+        if os.path.exists(dst_cpu0):
+            os.remove(dst_cpu0)
+        else:
+            print("dst_cpu0 not exists, skip remove")
+        shutil.copy(src_cpu0, dst_cpu0)
+        if os.path.exists(dst_cpu1):
+            os.remove(dst_cpu1)
+        else:
+            print("dst_cpu1 not exists, skip remove")
+        shutil.copy(src_cpu1, dst_cpu1)
+
+        with open(dst_cpu0, 'rt') as f:
+            content = f.read()
+        cpu0_rom_addr = GetConfigValue('SOC_GC9005_CPU0_RAM_ADDR')
+        rom_size_hex  = GetConfigValue('SOC_GC9005_CPU0_RAM_SIZE')
+        ram_size_hex  = GetConfigValue('CPU0_LinkFile_RAM_Size')
+        if cpu0_rom_addr and rom_size_hex and ram_size_hex:
+            rom_bytes = int(rom_size_hex, 16)
+            ram_bytes = int(ram_size_hex, 16)
+            ram_addr  = hex(int(cpu0_rom_addr, 16) + int(rom_size_hex, 16))
+            content = re.sub(
+                r'^(ROM\s+\(rxai!w\)\s*:\s*ORIGIN\s*=\s*)0x20000000(\s*,\s*LENGTH\s*=\s*)512k',
+                r'\g<1>' + cpu0_rom_addr + r'\g<2>' + bytes_to_ksz(rom_bytes),
+                content, flags=re.MULTILINE
+            )
+            content = re.sub(
+                r'^(RAM\s+\(wxa!ri\)\s*:\s*ORIGIN\s*=\s*)0x20080000(\s*,\s*LENGTH\s*=\s*)512k',
+                r'\g<1>' + ram_addr + r'\g<2>' + bytes_to_ksz(ram_bytes),
+                content, flags=re.MULTILINE
+            )
+        with open(dst_cpu0, 'wt') as f:
+            f.write(content)
+        print("Custom layout: copied config link scripts and modified cpu0")
+        with open(dst_cpu1, 'rt') as f:
+            content = f.read()
+        cpu1_text_base = GetConfigValue('SOC_GC9005_CPU1_RAM_ADDR')
+        cpu1_text_size = GetConfigValue('SOC_GC9005_CPU1_RAM_SIZE')
+        cpu1_ram_size = GetConfigValue('CPU1_LinkFile_RAM_Size')
+        cpu1_gcheap_size = GetConfigValue('CPU1_LinkFile_GCHEAP_Size')
+        if cpu1_text_base and cpu1_text_size and cpu1_ram_size and cpu1_gcheap_size:
+            cpu1_ram_addr = hex(int(cpu1_text_base, 16) + int(cpu1_text_size, 16))
+            cpu1_gcheap_addr = hex(int(cpu1_ram_addr, 16) + int(cpu1_ram_size, 16))
+            content = re.sub(
+                r'^(__TEXT_BASE\s*=\s*)0x[0-9A-Fa-f]+(\s*;)',
+                r'\g<1>' + cpu1_text_base + r'\g<2>',
+                content, flags=re.MULTILINE
+            )
+            content = re.sub(
+                r'^(__TEXT_SIZE\s*=\s*)0x[0-9A-Fa-f]+(\s*;)',
+                r'\g<1>' + cpu1_text_size + r'\g<2>',
+                content, flags=re.MULTILINE
+            )
+            content = re.sub(
+                r'^(__RAM_BASE\s*=\s*)0x[0-9A-Fa-f]+(\s*;)',
+                r'\g<1>' + cpu1_ram_addr + r'\g<2>',
+                content, flags=re.MULTILINE
+            )
+            content = re.sub(
+                r'^(__RAM_SIZE\s*=\s*)0x[0-9A-Fa-f]+(\s*;)',
+                r'\g<1>' + cpu1_ram_size + r'\g<2>',
+                content, flags=re.MULTILINE
+            )
+            content = re.sub(
+                r'^(__RAM_GCHEAP_BASE\s*=\s*)0x[0-9A-Fa-f]+(\s*;)',
+                r'\g<1>' + cpu1_gcheap_addr + r'\g<2>',
+                content, flags=re.MULTILINE
+            )
+            content = re.sub(
+                r'^(__RAM_GCHEAP_SIZE\s*=\s*)0x[0-9A-Fa-f]+(\s*;)',
+                r'\g<1>' + cpu1_gcheap_size + r'\g<2>',
+                content, flags=re.MULTILINE
+            )
+            # Generate / update gc_heap_config.h with computed GCHEAP values
+            gcheap_end_addr = hex(int(cpu1_gcheap_addr, 16) + int(cpu1_gcheap_size, 16))
+            src_h_path = os.path.join(cwd, 'gc_heap_config.h')
+            
+            # Template not exists, generate it
+            with open(src_h_path, 'wt') as f:
+                f.write('#ifndef __GC_HEAP_CONFIG_H__\n')
+                f.write('#define __GC_HEAP_CONFIG_H__\n')
+                f.write('\n')
+                f.write('#define GCHEAP_CONFIG_TOTAL_HEAP_SIZE ' + cpu1_gcheap_size + '\n')
+                f.write('#define GCHEAP_CONFIG_TOTAL_HEAP_ADDR ' + cpu1_gcheap_addr + '\n')
+                f.write('#define GCHEAP_CONFIG_END_ADDR        ' + gcheap_end_addr + '\n')
+                if GetDepend('GC9005_CHIP_200PINS'):
+                    f.write('#define CHIP_200PINS\n')
+                elif GetDepend('GC9005_CHIP_100PINS'):
+                    f.write('#define CHIP_100PINS\n')
+                if GetDepend('SOC_GC9005_DDR_08MB'):
+                    f.write('#define GC9005_DDR_08MB\n')
+                elif GetDepend('SOC_GC9005_DDR_16MB'):
+                    f.write('#define GC9005_DDR_16MB\n')
+                elif GetDepend('SOC_GC9005_DDR_32MB'):
+                    f.write('#define GC9005_DDR_32MB\n')
+                elif GetDepend('SOC_GC9005_DDR_64MB'):
+                    f.write('#define GC9005_DDR_64MB\n')
+                if GetDepend('SOC_GC9005_CPU1_HEAP_CONFIG'):
+                    f.write('#define CPU1_HEAP_CONFIG_CONTROL\n')
+                else:
+                    f.write('//#define CPU1_HEAP_CONFIG_CONTROL\n')
+                if GetDepend('GC9005_USE_B100IS_CHIP'):
+                    f.write('#define USE_B100IS_CHIP\n')
+                elif GetDepend('GC9005_USE_B100I_CHIP'):
+                    f.write('#define USE_B100I_CHIP\n')     
+                if GetDepend('GC9005_USE_NAND_FLASh'):
+                    f.write('#define USE_NAND_FLASH\n')
+                    f.write('#define FLASH_DRIVER_SUB\n')
+                else:
+                    f.write('//#define USE_NAND_FLASH\n')
+                    f.write('//#define FLASH_DRIVER_SUB\n')
+                if GetDepend('GC9005_USE_SXW_ENCRYPT'):
+                    f.write('#define USE_SXW_ENCRYPT\n')
+                else:
+                    f.write('//#define USE_SXW_ENCRYPT\n')
+                if GetDepend('GC9005_USE_SECOND_FLASH'):
+                    f.write('#define USE_SECOND_FLASH\n')
+                else:
+                    f.write('//#define USE_SECOND_FLASH\n')
+                macros_to_add = ''
+                if GetDepend('SOC_GC9005_ABDRIVER_CONTROL'):
+                    macros_to_add += '#define USE_AB_DRIVER\n'
+                    if not GetDepend('SOC_GC9005_AB_MANUAL_ADDR'):
+                        if GetDepend('SOC_GC9005_AB_FLASH_16M'):
+                            macros_to_add += '#define FLASH_SIZE_16M\n'
+                        elif GetDepend('SOC_GC9005_AB_FLASH_32M'):
+                            macros_to_add += '#define FLASH_SIZE_32M\n'
+                        elif GetDepend('SOC_GC9005_AB_FLASH_64M'):
+                            macros_to_add += '#define FLASH_SIZE_64M\n'
+                    ab_flag_base = GetConfigValue('SOC_GC9005_AB_FLAG_BASE')
+                    cpu0_flash_addr_a = GetConfigValue('SOC_GC9005_CPU0_FLASH_ADDR')
+                    cpu1_flash_addr_a = GetConfigValue('SOC_GC9005_CPU1_FLASH_ADDR')
+                    texture_flash_addr_a = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_ADDR')
+                    texture_flash_offset_a = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_OFFSET')
+                    cpu0_flash_addr_b = GetConfigValue('SOC_GC9005_CPU0_FLASH_ADDR_B')
+                    cpu1_flash_addr_b = GetConfigValue('SOC_GC9005_CPU1_FLASH_ADDR_B')
+                    texture_flash_addr_b = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_ADDR_B')
+                    texture_flash_offset_b = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_OFFSET_B')
+                    if GetDepend('SOC_GC9005_AB_MANUAL_ADDR'):
+                        if ab_flag_base:
+                            macros_to_add += '#define AB_FLAG_BASE ' + ab_flag_base + '\n'
+                    if cpu0_flash_addr_a and cpu1_flash_addr_a and texture_flash_addr_a and texture_flash_offset_a:
+                        macros_to_add += '#define CPU0_FLASH_ADDR_A ' + cpu0_flash_addr_a + '\n'
+                        macros_to_add += '#define CPU1_FLASH_ADDR_A ' + cpu1_flash_addr_a + '\n'
+                        macros_to_add += '#define TEXTURE_FLASH_ADDR_A ' + texture_flash_addr_a + '\n'
+                        macros_to_add += '#define TEXTURE_FLASH_OFFSET_A ' + texture_flash_offset_a + '\n'
+                    if GetDepend('SOC_GC9005_AB_MANUAL_ADDR') and cpu0_flash_addr_b and cpu1_flash_addr_b and texture_flash_addr_b and texture_flash_offset_b:
+                        macros_to_add += '#define CPU0_FLASH_ADDR_B ' + cpu0_flash_addr_b + '\n'
+                        macros_to_add += '#define CPU1_FLASH_ADDR_B ' + cpu1_flash_addr_b + '\n'
+                        macros_to_add += '#define TEXTURE_FLASH_ADDR_B ' + texture_flash_addr_b + '\n'
+                        macros_to_add += '#define TEXTURE_FLASH_OFFSET_B ' + texture_flash_offset_b + '\n'
+                else:
+                        macros_to_add += '//#define USE_AB_DRIVER\n'
+                        macros_to_add += '//#define AB_FLAG_BASE 0x00000000\n'
+                        macros_to_add += '//#define CPU0_FLASH_ADDR_A 0x00000000\n'
+                        macros_to_add += '//#define CPU1_FLASH_ADDR_A 0x00000000\n'
+                        macros_to_add += '//#define TEXTURE_FLASH_ADDR_A 0x00000000\n'
+                        macros_to_add += '//#define TEXTURE_FLASH_OFFSET_A 0x00000000\n'
+                        macros_to_add += '//#define CPU0_FLASH_ADDR_B 0x00000000\n'
+                        macros_to_add += '//#define CPU1_FLASH_ADDR_B 0x00000000\n'
+                        macros_to_add += '//#define TEXTURE_FLASH_ADDR_B 0x00000000\n'
+                        macros_to_add += '//#define TEXTURE_FLASH_OFFSET_B 0x00000000\n'
+                f.write(macros_to_add)
+                f.write('\n')
+                f.write('#endif /* __GC_HEAP_CONFIG_H__ */\n')
+                print("Custom layout: created gc_heap_config.h")
+
+            # Copy to destination for other files to include
+            #shutil.copy(src_h_path, dst_h_path)
+        with open(dst_cpu1, 'wt') as f:
+            f.write(content)
+        print("Custom layout: copied config link scripts and modified cpu1")
+    else:
+        print("DEBUG: GetDepend('SOC_GC9005_LINK_USE_PRESET') =", GetDepend('SOC_GC9005_LINK_USE_PRESET'))
+        if GetDepend('SOC_GC9005_LINK_USE_PRESET'):
+            boot_src_file = cwd + '/COMMON/gcc_gc9005_flashxip_boot.ld'
+            boot_dst_file = cwd + '/gcc_gc9005_flashxip_boot.ld'
+            if os.path.exists(boot_dst_file):
+                os.remove(boot_dst_file)
+            else:
+                print("boot_dst_file not exists, skip remove")
+            shutil.copy(boot_src_file, boot_dst_file)
+            print("DEBUG: boot copy done")
+
+
+            cpu0_dst_08M_file = cwd + '/COMMON/gcc_ddr_08MB.lds'
+            cpu0_dst_16M_file = cwd + '/COMMON/gcc_ddr_16MB.lds'
+            cpu0_dst_16M_wifi_file = cwd + '/COMMON/gcc_ddr_16MB_wifi.lds'
+            cpu0_dst_32M_file = cwd + '/COMMON/gcc_ddr_32MB.lds'
+            cpu0_dst_64M_file = cwd + '/COMMON/gcc_ddr_64MB.lds'
+            cpu0_dst_debug_16MB_file = cwd + '/COMMON/gcc_ddr_debug_16MB.lds'
+            cpu0_dst_debug_32MB_file = cwd + '/COMMON/gcc_ddr_debug_32MB.lds'
+            cpu0_dst_debug_64MB_file = cwd + '/COMMON/gcc_ddr_debug_64MB.lds'
+            cpu0_dst_file     = cwd + '/gcc_gc9005_flashxip_cpu0.lds'
+
+            if GetDepend('SOC_GC9005_LINK_08MB') == True:
+                cpu0_src_file = cpu0_dst_08M_file
+            elif GetDepend('SOC_GC9005_LINK_16MB') == True:
+                if GetDepend('WLAN_LIBRARY_ENABLE') == True:
+                    cpu0_src_file = cpu0_dst_16M_wifi_file
+                else:
+                    cpu0_src_file = cpu0_dst_16M_file
+            elif GetDepend('SOC_GC9005_LINK_32MB') == True:
+                cpu0_src_file = cpu0_dst_32M_file
+            elif GetDepend('SOC_GC9005_LINK_64MB') == True:
+                cpu0_src_file = cpu0_dst_64M_file
+            elif GetDepend('SOC_GC9005_LINK_DEBUG_16MB') == True:
+                cpu0_src_file = cpu0_dst_debug_16MB_file
+            elif GetDepend('SOC_GC9005_LINK_DEBUG_32MB') == True:
+                cpu0_src_file = cpu0_dst_debug_32MB_file
+            else:
+                cpu0_src_file = cpu0_dst_debug_64MB_file
+            if os.path.exists(cpu0_dst_file):
+                os.remove(cpu0_dst_file)
+            else:
+                print("cpu0_dst_file not exists, skip remove")
+            try:
+                shutil.copy(cpu0_src_file, cpu0_dst_file)
+            except Exception as e:
+                print("DEBUG: shutil.copy failed:", str(e))
+                raise
+            print("linkfile: {name}".format(name=cpu0_src_file))
+
+            cpu1_dst_100PIN_08M_file = cwd + '/COMMON/gcc_gc9005_flashxip_100pins_DDR_8M.ld'
+            #print(cpu1_dst_100PIN_08M_file)
+            cpu1_dst_100PIN_16M_file = cwd + '/COMMON/gcc_gc9005_flashxip_100pins_DDR_16M.ld'
+            #print(cpu1_dst_100PIN_16M_file)
+            cpu1_dst_200PIN_16M_file = cwd + '/COMMON/gcc_gc9005_flashxip_200pins_DDR_16M.ld'
+            #print(cpu1_dst_200PIN_16M_file)
+            cpu1_dst_200PIN_32M_file = cwd + '/COMMON/gcc_gc9005_flashxip_200pins_DDR_32M.ld'
+            #print(cpu1_dst_200PIN_16M_file)
+            cpu1_dst_200PIN_64M_file = cwd + '/COMMON/gcc_gc9005_flashxip_200pins_DDR_64M.ld'
+            #print(cpu1_dst_200PIN_64M_file)
+            cpu1_dst_cpu0_ddr_card_file = cwd + '/COMMON/gcc_gc9005_cpu0_ddr_sdcard.ld'
+            #print(cpu1_dst_cpu0_ddr_card_file)
+
+            cpu1_dst_file = cwd + '/gcc_gc9005_flashxip_cpu1.ld'
+            #print(cpu1_dst_file)
+            if GetDepend('SOC_GC9005_LINK_100PIN_08MB') == True:
+                cpu1_src_file = cpu1_dst_100PIN_08M_file
+            elif GetDepend('SOC_GC9005_LINK_100PIN_16MB') == True:
+                cpu1_src_file = cpu1_dst_100PIN_16M_file
+            elif GetDepend('SOC_GC9005_LINK_200PIN_16MB') == True:
+                cpu1_src_file = cpu1_dst_200PIN_16M_file
+            elif GetDepend('SOC_GC9005_LINK_200PIN_32MB') == True:
+                cpu1_src_file = cpu1_dst_200PIN_32M_file
+            elif GetDepend('SOC_GC9005_LINK_200PIN_64MB') == True:
+                cpu1_src_file = cpu1_dst_200PIN_64M_file
+            else:
+                cpu1_src_file = cpu1_dst_100PIN_08M_file
+
+            if os.path.exists(cpu1_dst_file):
+                os.remove(cpu1_dst_file)
+            else:
+                print("cpu1_dst_file not exists, skip remove")
+            shutil.copy(cpu1_src_file, cpu1_dst_file)
+            print("linkfile: {name}".format(name=cpu1_src_file))
+
+        # Generate default gc_heap_config.h if not exists
+        default_h_path = os.path.join(cwd, 'gc_heap_config.h')
+        macros_to_add=''
+        with open(default_h_path, 'wt') as f:
+            f.write('#ifndef __GC_HEAP_CONFIG_H__\n')
+            f.write('#define __GC_HEAP_CONFIG_H__\n')
+            f.write('\n')
+            f.write('#define GCHEAP_CONFIG_TOTAL_HEAP_SIZE 0x000000\n')
+            f.write('#define GCHEAP_CONFIG_TOTAL_HEAP_ADDR 0x00000000\n')
+            f.write('#define GCHEAP_CONFIG_END_ADDR        0x00000000\n')
+            if GetDepend('GC9005_CHIP_200PINS'):
+                f.write('#define CHIP_200PINS\n')
+            elif GetDepend('GC9005_CHIP_100PINS'):
+                f.write('#define CHIP_100PINS\n')
+            if GetDepend('SOC_GC9005_DDR_08MB'):
+                f.write('#define GC9005_DDR_08MB\n')
+            elif GetDepend('SOC_GC9005_DDR_16MB'):
+                f.write('#define GC9005_DDR_16MB\n')
+            elif GetDepend('SOC_GC9005_DDR_32MB'):
+                f.write('#define GC9005_DDR_32MB\n')
+            elif GetDepend('SOC_GC9005_DDR_64MB'):
+                f.write('#define GC9005_DDR_64MB\n')
+            if GetDepend('SOC_GC9005_CPU1_HEAP_CONFIG'):
+                f.write('#define CPU1_HEAP_CONFIG_CONTROL\n')
+            else:
+                f.write('//#define CPU1_HEAP_CONFIG_CONTROL\n')
+            if GetDepend('GC9005_USE_B100IS_CHIP'):
+                f.write('#define USE_B100IS_CHIP\n')
+            elif GetDepend('GC9005_USE_B100I_CHIP'):
+                f.write('#define USE_B100I_CHIP\n')  
+            if GetDepend('GC9005_USE_NAND_FLASh'):
+                 f.write('#define USE_NAND_FLASH\n')
+                 f.write('#define FLASH_DRIVER_SUB\n')
+            else:
+                 f.write('//#define USE_NAND_FLASH\n')
+                 f.write('//#define FLASH_DRIVER_SUB\n')
+            if GetDepend('GC9005_USE_SXW_ENCRYPT'):
+                 f.write('#define USE_SXW_ENCRYPT\n')
+            else:
+                 f.write('//#define USE_SXW_ENCRYPT\n')
+            if GetDepend('GC9005_USE_SECOND_FLASH'):
+                 f.write('#define USE_SECOND_FLASH\n')
+            else:
+                 f.write('//#define USE_SECOND_FLASH\n')
+            if GetDepend('SOC_GC9005_ABDRIVER_CONTROL'):
+                macros_to_add += '#define USE_AB_DRIVER\n'
+                if not GetDepend('SOC_GC9005_AB_MANUAL_ADDR'):
+                    if GetDepend('SOC_GC9005_AB_FLASH_16M'):
+                        macros_to_add += '#define FLASH_SIZE_16M\n'
+                    elif GetDepend('SOC_GC9005_AB_FLASH_32M'):
+                        macros_to_add += '#define FLASH_SIZE_32M\n'
+                    elif GetDepend('SOC_GC9005_AB_FLASH_64M'):
+                        macros_to_add += '#define FLASH_SIZE_64M\n'
+                ab_flag_base = GetConfigValue('SOC_GC9005_AB_FLAG_BASE')
+                cpu0_flash_addr_a = GetConfigValue('SOC_GC9005_CPU0_FLASH_ADDR')
+                cpu1_flash_addr_a = GetConfigValue('SOC_GC9005_CPU1_FLASH_ADDR')
+                texture_flash_addr_a = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_ADDR')
+                texture_flash_offset_a = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_OFFSET')
+                cpu0_flash_addr_b = GetConfigValue('SOC_GC9005_CPU0_FLASH_ADDR_B')
+                cpu1_flash_addr_b = GetConfigValue('SOC_GC9005_CPU1_FLASH_ADDR_B')
+                texture_flash_addr_b = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_ADDR_B')
+                texture_flash_offset_b = GetConfigValue('SOC_GC9005_TEXTURE_FLASH_OFFSET_B')
+                if GetDepend('SOC_GC9005_AB_MANUAL_ADDR'):
+                    if ab_flag_base:
+                        macros_to_add += '#define AB_FLAG_BASE ' + ab_flag_base + '\n'
+                if  cpu0_flash_addr_a and cpu1_flash_addr_a and texture_flash_addr_a and texture_flash_offset_a:
+                    macros_to_add += '#define CPU0_FLASH_ADDR_A ' + cpu0_flash_addr_a + '\n'
+                    macros_to_add += '#define CPU1_FLASH_ADDR_A ' + cpu1_flash_addr_a + '\n'
+                    macros_to_add += '#define TEXTURE_FLASH_ADDR_A ' + texture_flash_addr_a + '\n'
+                    macros_to_add += '#define TEXTURE_FLASH_OFFSET_A ' + texture_flash_offset_a + '\n'
+                if GetDepend('SOC_GC9005_AB_MANUAL_ADDR') and cpu0_flash_addr_b and cpu1_flash_addr_b and texture_flash_addr_b and texture_flash_offset_b:
+                    macros_to_add += '#define CPU0_FLASH_ADDR_B ' + cpu0_flash_addr_b + '\n'
+                    macros_to_add += '#define CPU1_FLASH_ADDR_B ' + cpu1_flash_addr_b + '\n'
+                    macros_to_add += '#define TEXTURE_FLASH_ADDR_B ' + texture_flash_addr_b + '\n'
+                    macros_to_add += '#define TEXTURE_FLASH_OFFSET_B ' + texture_flash_offset_b + '\n'
+            else:
+                macros_to_add += '//#define USE_AB_DRIVER\n'
+                macros_to_add += '//#define AB_FLAG_BASE 0x00000000\n'
+                macros_to_add += '//#define CPU0_FLASH_ADDR_A 0x00000000\n'
+                macros_to_add += '//#define CPU1_FLASH_ADDR_A 0x00000000\n'
+                macros_to_add += '//#define TEXTURE_FLASH_ADDR_A 0x00000000\n'
+                macros_to_add += '//#define TEXTURE_FLASH_OFFSET_A 0x00000000\n'
+                macros_to_add += '//#define CPU0_FLASH_ADDR_B 0x00000000\n'
+                macros_to_add += '//#define CPU1_FLASH_ADDR_B 0x00000000\n'
+                macros_to_add += '//#define TEXTURE_FLASH_ADDR_B 0x00000000\n'
+                macros_to_add += '//#define TEXTURE_FLASH_OFFSET_B 0x00000000\n'
+            f.write(macros_to_add)
+            f.write('\n')
+            f.write('#endif /* __GC_HEAP_CONFIG_H__ */\n')
+        print("Default layout: created gc_heap_config.h")
+
+if run_boot_app==0:
+    src_file = cwd + '/gcc_gc9005_flashxip_boot.ld'
+elif run_boot_app == 1 :
+    src_file  = cwd + '/gcc_gc9005_flashxip_cpu0.lds'
+elif run_boot_app == 2 :
+    src_file  = cwd + '/gcc_gc9005_flashxip_cpu1.ld'
+
+group = DefineGroup('Link', src, depend = [''], CPPPATH = CPPPATH)
+
+Return('group')

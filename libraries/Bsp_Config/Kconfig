@@ -1,0 +1,33 @@
+menu "BSP Config"
+    
+	config LIBRARIES_USING_BSP_CONFIG
+	    bool "Enable BSP Config library"
+	    default n
+    
+	if LIBRARIES_USING_BSP_CONFIG
+		choice
+	        prompt "BSP Chip platform Select"
+	        default BSP_CONFIG_CHIP_GC9005
+	        
+			config BSP_CONFIG_CHIP_GC9005
+		    	bool "GC9005"
+			config BSP_CONFIG_CHIP_GC9002
+		    	bool "GC9002"
+		endchoice
+		config LIBRARIES_USING_BSP_CONFIG_TEST
+		    bool "BSP Config library Test Sample"
+		    default n
+	    
+		source "$LIB_DIR/Bsp_Config/Kconfig_GPIO"
+		source "$LIB_DIR/Bsp_Config/Kconfig_UART"
+		if BSP_CONFIG_CHIP_GC9005
+			source "$LIB_DIR/Bsp_Config/Kconfig_CAN"
+		endif
+		source "$LIB_DIR/Bsp_Config/Kconfig_CANFD"
+		source "$LIB_DIR/Bsp_Config/Kconfig_SPI"
+		source "$LIB_DIR/Bsp_Config/Kconfig_I2C"
+		source "$LIB_DIR/Bsp_Config/Kconfig_RTC"
+		source "$LIB_DIR/Bsp_Config/Kconfig_TIM"
+	endif
+
+endmenu

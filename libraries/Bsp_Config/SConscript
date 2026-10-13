@@ -1,0 +1,19 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd = GetCurrentDir()
+inc = [cwd]
+
+src = Glob('*.c')
+
+if GetDepend('LIBRARIES_USING_BSP_CONFIG_TEST') == True:
+	src += Glob('test_sample/*.c')
+
+
+
+CPPPATH = inc
+
+group = DefineGroup('BSP_CONFIG', src, depend = ['LIBRARIES_USING_BSP_CONFIG'], CPPPATH = CPPPATH)
+
+Return('group')

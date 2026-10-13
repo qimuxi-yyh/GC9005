@@ -1,0 +1,136 @@
+menu "RTC Config"
+config BSP_CONFIG_RTC
+    bool "Config RTC"
+    default n
+if BSP_CONFIG_RTC
+	config BSP_CONFIG_RTC_ACT_CALENDAR
+	    bool "Activate Calendar"
+	    default n
+	menu "Parameter Settings"
+		menu "Calendar Time"
+			choice
+		        prompt "Data Format"
+		        default BSP_CONFIG_RTC_DATA_FORMAT_BCD
+		        
+		        config BSP_CONFIG_RTC_DATA_FORMAT_BCD
+		        	bool "BCD data format"
+		        config BSP_CONFIG_RTC_DATA_FORMAT_BIN
+		        	bool "Binary data format"
+		    endchoice
+		    if BSP_CONFIG_RTC_DATA_FORMAT_BCD
+				config BSP_CONFIG_RTC_HOURS_BCD
+					hex "Hours (HEX)"
+					range 0x00 0x23
+					default 0x00
+				config BSP_CONFIG_RTC_MINUTES_BCD
+					hex "Minutes (HEX)"
+					range 0x00 0x59
+					default 0x00
+				config BSP_CONFIG_RTC_SECONDS_BCD
+					hex "Seconds (HEX)"
+					range 0x00 0x59
+					default 0x00
+		    endif
+		    if BSP_CONFIG_RTC_DATA_FORMAT_BIN
+				config BSP_CONFIG_RTC_HOURS
+					int "Hours"
+					range 0 23
+					default 0
+				config BSP_CONFIG_RTC_MINUTES
+					int "Minutes"
+					range 0 59
+					default 0
+				config BSP_CONFIG_RTC_SECONDS
+					int "Seconds"
+					range 0 59
+					default 0
+		    endif
+		endmenu
+		if BSP_CONFIG_RTC_ACT_CALENDAR
+			menu "Calendar Date"
+				choice
+			        prompt "Week Day"
+			        default BSP_CONFIG_RTC_CALE_WEEK_MONDAY
+			        
+			        config BSP_CONFIG_RTC_CALE_WEEK_MONDAY
+			        	bool "Monday"
+			        config BSP_CONFIG_RTC_CALE_WEEK_TUESDAY
+			        	bool "Tuesday"
+			        config BSP_CONFIG_RTC_CALE_WEEK_WEDNESDAY
+			        	bool "Wednesday"
+			        config BSP_CONFIG_RTC_CALE_WEEK_THURSDAY
+			        	bool "Thursday"
+			        config BSP_CONFIG_RTC_CALE_WEEK_FRIDAY
+			        	bool "Friday"
+			        config BSP_CONFIG_RTC_CALE_WEEK_SATURDAY
+			        	bool "Saturday"
+			        config BSP_CONFIG_RTC_CALE_WEEK_SUNDAY
+			        	bool "Sunday"
+			    endchoice
+				choice
+			        prompt "Month"
+			        default BSP_CONFIG_RTC_CALE_MONTH_JANUARY
+			        
+			        config BSP_CONFIG_RTC_CALE_MONTH_JANUARY
+			        	bool "January"
+			        config BSP_CONFIG_RTC_CALE_MONTH_FEBRUARY
+			        	bool "February"
+			        config BSP_CONFIG_RTC_CALE_MONTH_MARCH
+			        	bool "March"
+			        config BSP_CONFIG_RTC_CALE_MONTH_APRIL
+			        	bool "April"
+			        config BSP_CONFIG_RTC_CALE_MONTH_MAY
+			        	bool "May"
+			        config BSP_CONFIG_RTC_CALE_MONTH_JUNE
+			        	bool "June"
+			        config BSP_CONFIG_RTC_CALE_MONTH_JULY
+			        	bool "July"
+			        config BSP_CONFIG_RTC_CALE_MONTH_AUGUST
+			        	bool "August"
+			        config BSP_CONFIG_RTC_CALE_MONTH_SEPTEMBER
+			        	bool "September"
+			        config BSP_CONFIG_RTC_CALE_MONTH_OCTOBER
+			        	bool "October"
+			        config BSP_CONFIG_RTC_CALE_MONTH_NOVEMBER
+			        	bool "November"
+			        config BSP_CONFIG_RTC_CALE_MONTH_DECEMBER
+			        	bool "December"
+			    endchoice
+		    	if BSP_CONFIG_RTC_DATA_FORMAT_BCD
+					config BSP_CONFIG_RTC_CALE_DATE_BCD
+						hex "Date (HEX)"
+						range 0x1 0x31
+						default 0x1
+					config BSP_CONFIG_RTC_CALE_YEAR_BCD
+						hex "Year (HEX)"
+						range 0x1900 0x2099
+						default 0x1900
+		    	endif
+		    	if BSP_CONFIG_RTC_DATA_FORMAT_BIN
+					config BSP_CONFIG_RTC_CALE_DATE
+						int "Date"
+						range 1 31
+						default 1
+					config BSP_CONFIG_RTC_CALE_YEAR
+						int "Year"
+						range 1900 2099
+						default 1900
+		    	endif
+			endmenu
+		endif
+	endmenu
+	
+	menu "User Constants"
+	
+	endmenu
+	
+	menu "NMSIS Settings"
+	
+	endmenu
+	
+	
+	
+	
+endif
+endmenu
+#RTC config end

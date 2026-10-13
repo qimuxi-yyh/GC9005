@@ -1,0 +1,22 @@
+menu "Application Config"
+
+config CONFIG_USER_H264DECODE_ENABLE
+    bool "Enable Application h264deode function entry"
+    default n
+    
+config CONFIG_USER_PLAYMP4_ENABLE
+    bool "Enable Application playMP4 function entry"
+    default n
+    
+config CONFIG_USER_WDT_ENABLE
+    bool "Enable Application watch dog function entry"
+    default n
+    
+    
+config CONFIG_USER_SHARE_MEM_ENABLE
+    bool "Enable Application share memory function entry"
+    default n		
+config USING_COMMONSRC
+	bool "Using Commonsource"
+	default y        
+endmenu

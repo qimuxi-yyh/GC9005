@@ -1,0 +1,14 @@
+from building import *
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd,cwd+'/csi_hal_core',cwd+'/csi_hal_driver',cwd+'/csi_hal_isr']
+
+src     = Glob('csi_hal_core/*.c')
+src     += Glob('csi_hal_driver/*.c')
+src     += Glob('csi_hal_isr/*.c')
+CPPPATH = inc
+
+group = DefineGroup('Com_sci_hal', src, depend = ['USING_COMMONSRC'],  CPPPATH = CPPPATH)
+
+Return('group')

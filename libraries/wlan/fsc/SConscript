@@ -1,0 +1,39 @@
+Import('rtconfig')
+from building import *
+import os
+
+
+# init src and inc vars
+cwd     = GetCurrentDir()
+inc     = [cwd]
+src     = []
+
+inc     += [os.path.join(cwd, 'host')]
+inc     += [os.path.join(cwd, 'inc')]
+inc     += [os.path.join(cwd, 'host/common/api')]    
+inc     += [os.path.join(cwd, 'host/drv/fhost')]
+inc     += [os.path.join(cwd, 'host/drv/aic_bsp')]
+inc     += [os.path.join(cwd, 'host/drv/fw')]
+inc     += [os.path.join(cwd, 'host/drv/macif')]
+inc     += [os.path.join(cwd, 'host/drv/sdio')]
+inc     += [os.path.join(cwd, 'host/drv/wlan')]
+inc     += [os.path.join(cwd, 'host/inc/priv')]
+inc     += [os.path.join(cwd, 'host/net_al/rtthread')]
+inc     += [os.path.join(cwd, 'host/platform/rtthread_sdio')]
+inc     += [os.path.join(cwd, 'host/rtos_al/rtthread')]
+inc     += [os.path.join(cwd, 'host/wpa_supplicant/src')]
+inc     += [os.path.join(cwd, 'host/wpa_supplicant/wpa_supplicant')]
+
+src     += Glob('host/platform/rtthread_sdio/*.c')
+
+
+CPPPATH = inc
+CPPDEFINES= ['CONFIG_AIC8800D80','CONFIG_SDIO_SUPPORT']
+
+
+LIBPATH = [os.path.join(cwd, 'liba')]
+LIBS = ['bw3583']
+
+group = DefineGroup('FEASYCOM', src, depend = ['LIB_WLAN_USING_FEASYCOM'], LIBS = LIBS, LIBPATH = LIBPATH, CPPDEFINES = CPPDEFINES, CPPPATH = CPPPATH)
+
+Return('group')

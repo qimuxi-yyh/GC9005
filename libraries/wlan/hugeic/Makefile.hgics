@@ -1,0 +1,73 @@
+##############################################################################################
+##############################################################################################
+CC       = $(CROSS_PREFIX)gcc
+INC_PATH = $(INCLUDE)
+INC_PATH += -I$(shell pwd) \
+		    -I$(shell pwd)/include \
+		    -I$(shell pwd)/lib \
+		    -I$(shell pwd)/hgic_smac/umac \
+		    -I$(shell pwd)/hgic_smac/umac/app/src \
+			-I$(shell pwd)/hgic_smac/umac/app/src/utils \
+			-I$(shell pwd)/hgic_smac/umac/app/wpa_supplicant \
+		    -I$(shell pwd)/hgic_smac/umac/hgloop
+
+C_CFLAGS = $(CFLAGS) $(INC_PATH) -DHGIC_SMAC -DCONFIG_HGIC_UMAC
+
+##########################################################################
+#obj文件名前缀
+PREFIX = hgics
+
+#需要编译的源文件
+obj_src = lib/bitmap.c \
+		  lib/crc32.c \
+		  lib/find_bit.c \
+	   	  lib/hrtimer.c \
+		  lib/hweight.c \
+		  lib/jiffies.c \
+		  lib/netdevice.c \
+		  lib/random.c \
+		  lib/rbtree.c \
+		  lib/skbuff.c \
+		  lib/skbuff_i.c \
+		  lib/string.c \
+		  lib/workqueue.c \
+		  lib/gcd.c \
+		  lib/os.c \
+		  lib/rculock.c \
+		  utils/if_sdio.c \
+		  utils/ota.c \
+		  utils/fwdl.c \
+		  utils/fwctrl.c \
+		  utils/utils.c \
+		  utils/fwinfo.c \
+		  utils/ioctl.c \
+		  utils/iwpriv.c \
+		  utils/wpas_hapd.c \
+		  utils/hgics.c \
+		  utils/blenc.c \
+		  utils/hgics_blenc.c \
+		  utils/wpas_hapd_parse.c \
+		  hgic_smac/11bgn.c \
+		  hgic_smac/ap.c \
+		  hgic_smac/core.c \
+		  hgic_smac/event.c \
+		  hgic_smac/rx.c \
+		  hgic_smac/xmit.c \
+		  hgic_smac/hw.c \
+		  hgic_smac/util.c
+
+##############################################################################
+obj_list = $(patsubst %.c, %.o, $(obj_src))
+
+#build rule
+.PHONY: all OBJS
+
+all: OBJS
+
+OBJS: $(obj_list)
+	echo $(obj_list) > hgics.list
+
+%.o:%.c
+	echo "$@ $<"
+	$(CC) -c -g $(C_CFLAGS) -o $@ $<
+

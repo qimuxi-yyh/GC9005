@@ -1,0 +1,13 @@
+from building import *
+import os
+
+# init src and inc vars
+cwd = GetCurrentDir()
+inc = [cwd + '/include']
+
+src = Glob('freertosv10.3.1/adapter/*.c')
+CPPPATH = inc
+
+group = DefineGroup('csi_kernel', src, depend = ['RT_USING_CSI_KERNEL'], CPPPATH = CPPPATH)
+
+Return('group')

@@ -1,0 +1,37 @@
+
+
+#menuconfig LIB_WLAN_USING_AIC8800M40
+#    bool "Enable AIC8800 NetDrv"
+#    default n
+
+if LIB_WLAN_USING_AIC8800M40
+	menu "SKI.WBM40S Module Driver Config"
+	    config CFG_RDATA_MODE_EN
+	        bool "Raw data mode"
+	        default n
+	
+	    config CFG_VNET_MODE_EN
+	        bool "Virt net mode"
+	        default y
+	
+	    config SEL_RTTHREAD_RTOS
+	        bool "Select RT-Thread RTOS"
+	        default y
+	
+	    config SEL_SIFLI_SDK
+	        bool "Select SIFLI SDK"
+	        default n
+	
+	    config SEL_ARTINCHIP_SDK
+	        bool "Select ArtInChip SDK"
+	        default y
+	
+	    config SEL_AIC8800MC_CHIP
+	        bool "Select AIC8800MC chip"
+	        default n
+	
+	    config SEL_AIC8800M40_CHIP
+	        bool "Select AIC8800M40 chip"
+	        default y
+	endmenu
+endif

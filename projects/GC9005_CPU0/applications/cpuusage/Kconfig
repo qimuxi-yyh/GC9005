@@ -1,0 +1,13 @@
+
+    
+config CONFIG_USER_CPUUSAGE_ENABLE
+    bool "Enable CPU Usage rate algorithm"
+    select RT_USING_HOOK
+    select RT_USING_IDLE_HOOK
+    default n
+    
+if CONFIG_USER_CPUUSAGE_ENABLE
+	config CONFIG_ALLOC_HOOK_TRACE
+	    bool "Enable alloc hook trace"
+	    default n
+endif
