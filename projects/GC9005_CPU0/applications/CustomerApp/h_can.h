@@ -38,6 +38,9 @@ extern "C"
      */
     int Can_Send(CanBus_t bus, const CanFrame_t *frame);
 
+
+    void Keypress_Handle(uint8_t data);
+
 #ifdef __cplusplus
 }
 #endif

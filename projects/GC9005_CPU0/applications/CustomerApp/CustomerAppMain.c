@@ -10,7 +10,13 @@
 #include "UserInterface.h"
 #include "CustomerAppMain.h"
 
+
 #include "h_can.h"
+#include "Pump_Control.h"
+#include "h_Uican.h"
+#include "h_key.h"
+#include "h_keyApp.h"
+
 #if defined(USE_AB_DRIVER)
 #include "ABdriver.h"
 #endif
@@ -21,6 +27,8 @@ rt_align(RT_ALIGN_SIZE) static rt_uint8_t CustApp_thread_stack[CustApp_THREAD_ST
 static struct rt_thread CustApp_tid;
 // static struct rt_thread shmem_tid;
 // extern void shmem_Task(void* pvParameters);
+
+
 
 int shared_mem_init(void)
 {
@@ -47,7 +55,9 @@ void User_vMainTask(void *pvParameters)
     int i = 0;
     for (;;)
     {
+        
         pUserInterface->display_logic_loop();
+        KeyApp_Poll();
 
 #if defined(USE_AB_DRIVER)
         if (i == 5)
@@ -63,6 +73,25 @@ void User_vMainTask(void *pvParameters)
         }
 
         SHMEM_Function();
+
+        /* 临时定位：每秒确认 UserTask 和 CPU1 心跳是否推进。 */
+        // {
+        //     static rt_tick_t dbg_last_tick = 0;
+        //     rt_tick_t dbg_now = rt_tick_get();
+
+        //     if ((rt_tick_t)(dbg_now - dbg_last_tick) >=
+        //         rt_tick_from_millisecond(1000))
+        //     {
+        //         SharedRAM_TypeDefPtr dbg_sr = Get_SRPtr();
+
+        //         dbg_last_tick = dbg_now;
+        //         rt_kprintf(
+        //             "[DBG-UI-a17] user_tick=%lu cpu1_alive=%08lX\r\n",
+        //             (unsigned long)dbg_now,
+        //             (unsigned long)(dbg_sr != RT_NULL ?
+        //                 dbg_sr->cpu1KeepAliveSta : 0U));
+        //     }
+        // }
 
         rt_thread_mdelay(10);
     }
@@ -94,6 +123,18 @@ void CustApp_vInitEnterance(void)
 {
     rt_err_t result;
 
+    /* 启动按键后台扫描任务并注册回调 */
+    result = KeyApp_Init();
+    if (result != RT_EOK)
+    {
+        rt_kprintf("[KEY] init failed: %d\r\n", result);
+    }
+    else
+    {
+        rt_kprintf("[KEY] task started\r\n");
+    }
+
+
     /* 业务队列先初始化，再启动任务。 */
     result = Pump_Control_Init();
     if (result != RT_EOK)
@@ -101,6 +142,9 @@ void CustApp_vInitEnterance(void)
         rt_kprintf("[PUMP] init failed: %d\r\n", result);
         return;
     }
+
+    /* 必须在 UserTask 创建前设置默认状态。 */
+    CanTxApp_Init();
 
     User_i32CreateTask();
 
@@ -112,7 +156,12 @@ void CustApp_vInitEnterance(void)
     if (result != RT_EOK)
     {
         rt_kprintf("[CAN] startup failed: %d\r\n", result);
+        return;
     }
+
+    CanTxApp_Start();
+
+    rt_kprintf("[PERIODIC] enabled\r\n");
 }
 
 void shmem_Task(void *pvParameters)

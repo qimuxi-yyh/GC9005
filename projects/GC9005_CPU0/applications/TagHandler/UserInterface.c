@@ -12,6 +12,9 @@
 #include "rtthread.h"
 #include "UserInterface.h"
 
+#include "Pump_Control.h"
+#include "h_Uican.h"
+
 struct user_interface UserInterface;
 
 user_interface_t pUserInterface = &UserInterface;
@@ -132,10 +135,18 @@ void UserInterface_write_num_reg_callback(uint32_t reg_id, uint32_t reg_num)
 
 #endif
 }
+/*======================================ui传值下去============================*/
 void UserInterface_write_num_reg_callback_extend(uint32_t reg_id, uint32_t reg_num)
 {
+    /* 先记录开始编辑或 SET 结束。 */
     Pump_Control_HandleUiValue(reg_id, reg_num);
+    if (CanTxApp_HandleUiWrite(reg_id, reg_num) != RT_FALSE)
+    {
+        return;
+    }
 }
+
+
 void UserInterface_write_str_reg_callback(uint32_t reg_id, uint8_t *buffer, uint32_t len)
 {
 #ifdef DUAL_CORE_COMM_FLOW_CTRL
@@ -181,6 +192,7 @@ void UserInterface_display_logic_setup(void)
 
 void UserInterface_display_logic_loop(void)
 {
+    CanTxApp_Process();
     Pump_Control_Process();
 }
 

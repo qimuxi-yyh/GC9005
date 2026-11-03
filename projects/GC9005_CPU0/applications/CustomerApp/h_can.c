@@ -12,17 +12,17 @@
 #define CANFD0_STB_PORT GPIOB
 #define CANFD0_STB_PIN GPIO_PIN_18
 
-#define CANFD1_TX_PORT GPIOB
-#define CANFD1_TX_PIN GPIO_PIN_26
-#define CANFD1_RX_PORT GPIOB
-#define CANFD1_RX_PIN GPIO_PIN_25
+#define CANFD1_TX_PORT GPIOA
+#define CANFD1_TX_PIN GPIO_PIN_3
+#define CANFD1_RX_PORT GPIOA
+#define CANFD1_RX_PIN GPIO_PIN_2
 #define CANFD1_STB_PORT GPIOB
-#define CANFD1_STB_PIN GPIO_PIN_28
+#define CANFD1_STB_PIN GPIO_PIN_0
 
 #define CAN_RX_QUEUE_SIZE 32U
 #define CAN_TX_QUEUE_SIZE 32U
 
-#define CAN_TASK_PRIORITY 3
+#define CAN_TASK_PRIORITY 2
 #define CAN_TASK_STACK_SIZE 2048U
 #define CAN_TASK_TIMESLICE 5
 
@@ -355,6 +355,7 @@ static void Can_MspInit(CANFD_HandleTypeDef *hcanfd)
         __HAL_RCC_CANFD1_SET_PRES(hcanfd->Init.Prescaler);
         __HAL_RCC_CANFD1_FD_ENABLE();
         __HAL_RCC_CANFD1_CLK_ENABLE();
+        gpio.Alternate = GPIO_AF1;
         gpio.Pin = CANFD1_TX_PIN | CANFD1_RX_PIN;
         HAL_GPIO_Init(CANFD1_TX_PORT, &gpio);
     }
@@ -376,7 +377,7 @@ static void Can_TransceiverInit(void)
                       GPIO_PIN_SET);
     HAL_GPIO_WritePin(CANFD1_STB_PORT,
                       CANFD1_STB_PIN,
-                      GPIO_PIN_SET);
+                      GPIO_PIN_RESET);
 }
 
 static int Can_FrameIsValid(const CanFrame_t *frame)
