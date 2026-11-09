@@ -13,7 +13,7 @@
 
 
 /* 编辑保护时长与 SET 保持缓冲时长（毫秒） */
-#define UI_EDIT_TIMEOUT_MS  15000
+#define UI_EDIT_TIMEOUT_MS  20000
 #define UI_SET_HOLD_MS      500
 
 typedef struct
@@ -151,31 +151,47 @@ static void Pump_RefreshPr(void)
 /* UI 写入事件回调 */
 void Pump_Control_HandleUiValue(uint32_t reg_id, uint32_t value)
 {
-    /* 2000 是弹窗触发寄存器 */
-    if (reg_id == 2000)
+    if (reg_id == UI_POPUP_REG || reg_id == UI_EDIT_ACTIVITY_REG)
     {
         int grp = -1;
-        if (value >= 1 && value <= 4) grp = (int)(value - 1); /* 1~4 行对应 0~3 组 */
-        else if (value == 7) grp = UI_GRP_REPLY;
-        else if (value == 8) grp = UI_GRP_PR;
-        if (grp >= 0)
+
+        if (value >= 1U && value <= 4U)
+            grp = (int)(value - 1U);
+        else if (value == 7U)
+            grp = UI_GRP_REPLY;
+        else if (value == 8U)
+            grp = UI_GRP_PR;
+
+        if (grp < 0)
+            return;
+
+        UiEditGroup_t *g = &s_ui_groups[grp];
+
+        if (reg_id == UI_EDIT_ACTIVITY_REG)
         {
-            if (s_ui_groups[grp].state == 0)
-            {
-                s_ui_groups[grp].state = 1; /* 进入编辑保护状态 */
-                s_ui_groups[grp].state_time = rt_tick_get();
-                rt_kprintf("[UI-EDIT] grp=%d begin\r\n", grp);
-            }
-            pUserInterface->set_value_to_num_reg(2, 2); /* 打开第2页弹窗 */
+            /* 每次改值都从当前时间重新计时。 */
+            g->state = 1;
+            g->state_time = rt_tick_get();
+            return;
         }
+
+        /* 分阶段接入：未接好改值通知的组先沿用开窗保护。 */
+        if (grp != UI_GRP_REPLY && g->state == 0)
+        {
+            g->state = 1;
+            g->state_time = rt_tick_get();
+        }
+
+        pUserInterface->set_value_to_num_reg(2, 2);
         return;
     }
-    /* 检查是否为各组编辑完成写回的最后一条寄存器 */
+
+    /* 收到 SET 最后一笔写回后，进入 500 ms 缓冲。 */
     for (int i = 0; i < UI_GRP_COUNT; i++)
     {
         if (s_ui_groups[i].finish_reg == reg_id)
         {
-            s_ui_groups[i].state = 2; /* 切换到 500ms 保持状态 */
+            s_ui_groups[i].state = 2;
             s_ui_groups[i].state_time = rt_tick_get();
             break;
         }
@@ -196,7 +212,7 @@ static void Pump_SpeedUiCheckTimeout(void)
             {
                 g->state = 0;
                 if (g->refresh_func) g->refresh_func();
-                pUserInterface->set_value_to_num_reg(2, 1);/*回到第一页*/
+                //pUserInterface->set_value_to_num_reg(2, 1);/*回到第一页*/
                 rt_kprintf("[UI-EDIT] grp=%d timeout\r\n", i);
             }
         }

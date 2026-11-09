@@ -17,6 +17,8 @@
 #include "h_key.h"
 #include "h_keyApp.h"
 
+#include "h_uart5.h"
+
 #if defined(USE_AB_DRIVER)
 #include "ABdriver.h"
 #endif
@@ -58,6 +60,7 @@ void User_vMainTask(void *pvParameters)
         
         pUserInterface->display_logic_loop();
         KeyApp_Poll();
+        UserUart5_Process();
 
 #if defined(USE_AB_DRIVER)
         if (i == 5)
@@ -162,6 +165,8 @@ void CustApp_vInitEnterance(void)
     CanTxApp_Start();
 
     rt_kprintf("[PERIODIC] enabled\r\n");
+
+    UserUart5_Init(115200);
 }
 
 void shmem_Task(void *pvParameters)

@@ -1166,7 +1166,7 @@ static CanTxJob_t s_jobs[] =
          .enable_flag = &s_dn_utv_active},
          {.bus = CAN_BUS_1,
          .id = 0x111,
-         .period_ms = 100,
+         .period_ms = 0,
          .build = CanTx_Build,
          .enable_flag = RT_NULL}
 

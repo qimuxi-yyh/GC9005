@@ -434,6 +434,10 @@
 
 /* end of HPMicro SDK */
 
+/* FM33 Drivers */
+
+/* end of FM33 Drivers */
+
 /* FT32 HAL & SDK Drivers */
 
 /* end of FT32 HAL & SDK Drivers */
@@ -539,10 +543,10 @@
 
 #define BSP_USING_UART
 #define BSP_USING_UART1
-#define BSP_UART1_TX_PIN_FUNC 4
-#define BSP_UART1_TX_PIN "PA2"
-#define BSP_UART1_RX_PIN_FUNC 4
-#define BSP_UART1_RX_PIN "PA3"
+#define BSP_UART1_TX_PIN_FUNC 1
+#define BSP_UART1_TX_PIN "PB4"
+#define BSP_UART1_RX_PIN_FUNC 1
+#define BSP_UART1_RX_PIN "PB5"
 #define BSP_USING_SDIO
 #define BSP_SDIO_FULL_SPEED_ENABLE
 #define BSP_SDIO_CLOCK_HZ 24000000
@@ -603,6 +607,7 @@
 
 /* Custom Config */
 
+#define DUAL_CORE_COMM_FLOW_CTRL
 /* end of Custom Config */
 #define CONFIG_USER_CUSTOMER_APP_ENABLE
 #define CustApp_THREAD_PRIORITY 3
