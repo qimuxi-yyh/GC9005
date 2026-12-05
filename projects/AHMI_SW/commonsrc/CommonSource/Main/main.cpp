@@ -37,6 +37,8 @@
 #endif
 #include "player1c1.h"
 
+#include <rtthread.h>
+
 
 #if defined(CHIP_GC9002) || defined(CHIP_GC9005)
 extern uint8_t gcHeap[ gcConfigTOTAL_HEAP_SIZE ];
@@ -70,7 +72,9 @@ extern "C" int Commonsource_main()
 	#endif
 
 	/* Initial system hardware. */
-    csi_ahmi_hw_int();
+    rt_kprintf("[TPDBG] A before hardware\r\n");
+csi_ahmi_hw_int();
+rt_kprintf("[TPDBG] B after hardware\r\n");
     
 	#if defined(CHIP_GC9002) || defined(CHIP_GC9005)
 	#else
@@ -88,7 +92,8 @@ extern "C" int Commonsource_main()
 	/* PLAR / EVP / SW of GPU initailization */
     PLAR_vInit();
     EVP_vInit();
-    AHMI_vInit();  /*Software of AHMI */
+    AHMI_vInit();
+rt_kprintf("[TPDBG] C after AHMI init\r\n");
 
     #if defined(EMBEDDED) && defined(CHIP_GC9002)
 

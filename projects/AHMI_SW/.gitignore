@@ -1,0 +1,5 @@
+# Build output
+/Debug/
+
+# Generated compilation database
+/compile_commands.json

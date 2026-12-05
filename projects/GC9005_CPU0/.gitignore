@@ -1,1 +1,10 @@
 .settings/
+/.config
+/.config.old
+/.cproject
+/rtconfig.h
+/CMakeLists.txt
+/CMakePresets.json
+/cmake/
+/packages/mbedtls-v2.28.1/
+/packages/packages.dbsqlite

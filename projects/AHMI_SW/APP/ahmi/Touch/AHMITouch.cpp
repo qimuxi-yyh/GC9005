@@ -10,6 +10,7 @@
 // Revision 2.00 - File Created 2015/11/17 Yu Chunying
 // Additional Comments:
 //    
+
 // 
 ////////////////////////////////////////////////////////////////////////////////
 #include "stdio.h"
@@ -1327,21 +1328,83 @@ uint16_t AHMITouch_CalibrationByUI13(void)
 *******************************************************************************/
 void AHMITouch_TouchToScreenByUI5(Position* touchposition, Position* screenposition)
 {
-    int temp_screenx = 0, temp_screeny = 0;
-    
-	if((NULL == touchposition) || (NULL == screenposition))
-		return;
-    
-    /* TOUCH SCREEN SUPPORT */
-    if((TouchScreenType > TOUCHSCREENOFF) && (TouchScreenType < TOUCHSCREENTYPEEND))
+    int temp_screenx = 0;
+    int temp_screeny = 0;
+
+    if((touchposition == NULL) || (screenposition == NULL))
     {
-        temp_screenx = ((screen_a * touchposition->pos_x + screen_b * touchposition->pos_y) >> 16) + screen_c;
-        temp_screeny = ((screen_d * touchposition->pos_x + screen_e * touchposition->pos_y) >> 16) + screen_f;
+        return;
+    }
+
+    if((TouchScreenType > TOUCHSCREENOFF) &&
+       (TouchScreenType < TOUCHSCREENTYPEEND))
+    {
+        if(TouchScreenType == TOUCHSCREENCAPACITIVE)
+        {
+            /* Raw limits measured with the chip configured for 800x480. */
+            const int calibration_width = 800;
+            const int calibration_height = 480;
+            int raw_x_min = 4;
+            int raw_x_max = 723;
+            int raw_y_min = 17;
+            int raw_y_max = 479;
+            int raw_x = touchposition->pos_x;
+            int raw_y = touchposition->pos_y;
+
+#if defined(TOUCH_IC_GT9XX)
+            uint16_t output_width = 0;
+            uint16_t output_height = 0;
+            if(GTP_GetOutputResolution(&output_width, &output_height) &&
+               output_width > 1U && output_height > 1U)
+            {
+                /* Estimate new bounds proportionally; verify with corner samples. */
+                raw_x_min = (raw_x_min * (output_width - 1) + (calibration_width - 1) / 2) /
+                            (calibration_width - 1);
+                raw_x_max = (raw_x_max * (output_width - 1) + (calibration_width - 1) / 2) /
+                            (calibration_width - 1);
+                raw_y_min = (raw_y_min * (output_height - 1) + (calibration_height - 1) / 2) /
+                            (calibration_height - 1);
+                raw_y_max = (raw_y_max * (output_height - 1) + (calibration_height - 1) / 2) /
+                            (calibration_height - 1);
+            }
+#endif
+
+            if(raw_x < raw_x_min)
+                raw_x = raw_x_min;
+            else if(raw_x > raw_x_max)
+                raw_x = raw_x_max;
+
+            if(raw_y < raw_y_min)
+                raw_y = raw_y_min;
+            else if(raw_y > raw_y_max)
+                raw_y = raw_y_max;
+
+            temp_screenx = (raw_x - raw_x_min) * (SCREEN_WIDTH - 1) /
+                           (raw_x_max - raw_x_min);
+            temp_screeny = (raw_y - raw_y_min) * (SCREEN_HEIGHT - 1) /
+                           (raw_y_max - raw_y_min);
+        }
+        else
+        {
+            /* 保留原来的电阻触摸校准转换 */
+            temp_screenx =
+                ((screen_a * touchposition->pos_x +
+                  screen_b * touchposition->pos_y) >> 16) +
+                screen_c;
+
+            temp_screeny =
+                ((screen_d * touchposition->pos_x +
+                  screen_e * touchposition->pos_y) >> 16) +
+                screen_f;
+        }
+
         screenposition->pos_x = temp_screenx;
         screenposition->pos_y = temp_screeny;
     }
-    
-    AHMITouch_PositionRotate(screenposition, &TouchRatitonmatirx);
+
+    /* 保留现有触摸方向处理 */
+    AHMITouch_PositionRotate(
+        screenposition, &TouchRatitonmatirx);
 }
 
 void AHMITouch_TouchToScreenByUI13(Position* touchposition, Position* screenposition)
@@ -1493,6 +1556,16 @@ void AHMITouch_GetTouchEvent(Position* pScreenCurPosition, Position* pScreenCont
 			#else
 			AHMITouch_TouchToScreenByUI5(&CurPosition, pScreenCurPosition);
 			#endif
+
+            // rt_kprintf(
+            //             "[TPDBG-911] raw=(%d,%d) mapped=(%d,%d) screen=(%u,%u)\r\n",
+            //             CurPosition.pos_x,
+            //             CurPosition.pos_y,
+            //             pScreenCurPosition->pos_x,
+            //             pScreenCurPosition->pos_y,
+            //             SCREEN_WIDTH,
+            //             SCREEN_HEIGHT
+            //         );
             pScreenCurPosition->event = CLICK;//click event
             pScreenContactPosition->pos_x = pScreenCurPosition->pos_x;
             pScreenContactPosition->pos_y = pScreenCurPosition->pos_y;

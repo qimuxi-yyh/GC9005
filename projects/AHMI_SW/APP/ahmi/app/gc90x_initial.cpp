@@ -14,6 +14,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////////
 #include <stdio.h>
+#include <rtthread.h>
 #include "publicInclude.h"
 #include "AHMIInterface.h"
 #include "writeTexture.h"
@@ -39,6 +40,14 @@
 //#include "AHMIFS/ahmifs.h"
 #include "screencast.h"
 #include "ABdriver.h"
+
+/* Keep stage tracing independent of variadic formatting while diagnosing UART output. */
+static void TouchDebug_HardwareStage(const char *stage)
+{
+    rt_kputs("[TPDBG-HW] ");
+    rt_kputs(stage);
+    rt_kputs("\r\n");
+}
 
 extern ConfigInfoClass ConfigData;
 extern QueueManageInfo queueManage2;
@@ -299,6 +308,7 @@ uint8_t GetDisplayCounter(void)
 
 void StartBacklightForFivePoint(void)
 {
+    //return;
     static uint8_t fp_init_cpu1_abpart_flag = 0;
 
     if(BacklightPWMEnable == PWMEnable)
@@ -336,6 +346,7 @@ void StartBacklightForFivePoint(void)
 
 void StartBacklight(void)
 {
+    //return;
     static uint8_t init_cpu1_abpart_flag = 0;
 
     if(GetDisplayCounter() <= BACKLIGHTONFRAMENUMBER)
@@ -728,11 +739,14 @@ uint32_t initAHMIHardware( void )
 #endif
 	
     /* init extern texture flash */
+	TouchDebug_HardwareStage("I0 before flash");
 	csi_hal_internal_flash_init();
+	TouchDebug_HardwareStage("I1 flash ready");
 
     csi_hal_internal_flash_read((uint32_t)CFG_START_ADDR, 2048, paraTemp);
     CFG_vInit_ByDynamicAddr(paraTemp);
     CFG_vGetPinAndPortInfo();
+    TouchDebug_HardwareStage("I2 CFG ready");
 
 #if defined(CHIP_GC9005)
 	csi_hal_internal_flash_read(BANK_WRITE_START_ADDR_PRODUCT_PARA, 2048, paraTemp);
@@ -786,6 +800,7 @@ uint32_t initAHMIHardware( void )
 	ch1cfg.VBkPrch = para[BINCH2_VBKPRCH_VALUE];
 
 	/* Initial Display & parameters by product.bin */
+    TouchDebug_HardwareStage("I3 before display");
     InitDisplayByBin(
 		para[BINPOLARITY],
 		&cfg,
@@ -818,6 +833,7 @@ uint32_t initAHMIHardware( void )
         FRAME_BASE_ADDR);
 #endif
     
+    TouchDebug_HardwareStage("I4 display ready");
     SetAHMIOutputRotation(para[BINDISPLAYROTATE]);
 
     SetBacklightPWMEnable(para[BINBACKLIGHTPWMENABLE]);
@@ -845,6 +861,7 @@ uint32_t initAHMIHardware( void )
     SetDisplaySaturation(para[BINDISPLAYSATURATION]);
 	DisplaySaturation = para[BINDISPLAYSATURATION];
     SetTRADCDelayTime(para[BINTRADCDELAY]);
+    TouchDebug_HardwareStage("I5 before backlight");
     
     if(BacklightWaitOn > 0)
     {
@@ -858,10 +875,12 @@ uint32_t initAHMIHardware( void )
         SetBacklightBrightness(BacklightNormalBrightness);
     }
     
+    TouchDebug_HardwareStage("I6 backlight ready");
     if(TouchSound > 0)
     {
         InitBuzzer(BuzzerFrequence, BuzzerDuty, BuzzerDutyDiv, BuzzerDuration);
     }
+    TouchDebug_HardwareStage("I7 buzzer ready");
 	
     #if 0
     uint32_t paraCounter = 0;
@@ -1133,7 +1152,9 @@ uint32_t initAHMIHardware( void )
     if((TouchScreenType > TOUCHSCREENOFF) && (TouchScreenType < TOUCHSCREENTYPEEND))
     {
         /*  Configure touch screen and the chip */
+        TouchDebug_HardwareStage("I8 before touch");
         AHMITouch_InitDevice();
+        TouchDebug_HardwareStage("I9 touch ready");
         
         csi_hal_internal_flash_read(BANK_WRITE_START_ADDR_FOR_TOUCH, 2048, paraTemp);
         csi_hal_internal_flash_read(BANK_WRITE_START_ADDR_FOR_TOUCH + 2048, 2048, paraTemp + 2048);
@@ -1142,6 +1163,7 @@ uint32_t initAHMIHardware( void )
 		/*  Configure TIM1 for AHMITouch_vGetTouchInfo */
 		//Timer1Init();
     }
+	TouchDebug_HardwareStage("I10 touch config ready");
 	
 	return initAHMIHardwareState;
 #endif
@@ -1185,22 +1207,57 @@ void HardwareInit(void)
 
     //Prevent the DDR size used in the app from being inconsistent with the configuration in the bootloader
     DDR_Size_Verify();
+    TouchDebug_HardwareStage("H0 DDR verified");
 
 	/* Initial AHMIHardware */
     initAHMIHardware();
+    TouchDebug_HardwareStage("H1 parameters ready");
+
+//     GPIO_InitTypeDef bl_gpio = {0};
+
+// HAL_GPIO_StructInit(&bl_gpio);
+// bl_gpio.Mode  = GPIO_MODE_OUTPUT_PP;
+// bl_gpio.Pull  = GPIO_PULLDOWN;
+// bl_gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+// bl_gpio.Pin   = GPIO_PIN_10;
+
+// /* 先预置输出寄存器为低，再切换为GPIO输出 */
+// HAL_GPIO_WritePin(GPIOC, GPIO_PIN_10, GPIO_PIN_RESET);
+// HAL_GPIO_Init(GPIOC, &bl_gpio);
+// HAL_GPIO_WritePin(GPIOC, GPIO_PIN_10, GPIO_PIN_RESET);
+// /* [DEBUG-BL4] 阻止后续任何代码重新配置PC10 */
+// for (;;)
+// {
+//     HAL_GPIO_Init(GPIOC, &bl_gpio);
+//     HAL_GPIO_WritePin(GPIOC, GPIO_PIN_10, GPIO_PIN_RESET);
+//     HAL_Delay(1000);
+
+//     HAL_GPIO_Init(GPIOC, &bl_gpio);
+//     HAL_GPIO_WritePin(GPIOC, GPIO_PIN_10, GPIO_PIN_SET);
+//     HAL_Delay(1000);
+// }
+
+//     StopBacklight();    // [DEBUG-BL1] 强制关闭CPU1配置的背光
 
     InitShMemTransportQueueStruct();
+    TouchDebug_HardwareStage("H4 transport ready");
     InitCMDCommunicationStruct();
+    TouchDebug_HardwareStage("H5 commands ready");
     HAL_SharedRAM_InterruptENABLE();
+    TouchDebug_HardwareStage("H6 shared IRQ ready");
 
 	/* Initial Timer */
 	Timer0Init();
+    TouchDebug_HardwareStage("H2 timer ready");
 
     DrawIndicateControlGPIOInit();
+    TouchDebug_HardwareStage("H3 draw GPIO ready");
 
     screencast_init();
+    TouchDebug_HardwareStage("H7 screencast ready");
 
 	WDG_CPU1_Init();
+    TouchDebug_HardwareStage("H8 watchdog ready");
 }
 
 extern uint32_t AHMITick;

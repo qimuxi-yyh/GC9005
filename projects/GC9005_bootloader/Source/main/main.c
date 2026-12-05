@@ -41,22 +41,40 @@ void HardwareInit(void)
     lcd_init();
 
     /* Default value.*/
+//    uint32_t para[DisplayParaNumber] = {0,   //polarity
+//                                        800, 480, 20, 10, 210, 22, 46, 23, 100, 3, 1, 0,  //diaplay
+//                                        0,  //ResolutionType
+//                                        1,  //crc
+//                                        1, 5000, 0, 100, 50, 6000,  // BackLight
+//                                        0, 4000, 300, 3000, 10,     //Buzzer
+//                                        0, 0, 0, 0,         //TouchScreen
+//                                        0,                  //System option
+//                                        100, 100, 100,      //display contrast, brightness, saturation
+//                                        1000                //ADC delay time
+//                                        ,0,  //display output mode:RGB888
+//                                        0,   //disable display channel1
+//                                        0,
+//                                        800, 480, 20, 10, 210, 22, 46, 23,  //diaplay
+//                                        4    //Display prescaler
+//                                        };
+
+    /*1280x720触摸屏*/
     uint32_t para[DisplayParaNumber] = {0,   //polarity
-                                        800, 480, 20, 10, 210, 22, 46, 23, 100, 3, 1, 0,  //diaplay
-                                        0,  //ResolutionType
-                                        1,  //crc
-                                        1, 5000, 0, 100, 50, 6000,  // BackLight
-                                        0, 4000, 300, 3000, 10,     //Buzzer
-                                        0, 0, 0, 0,         //TouchScreen
-                                        0,                  //System option
-                                        100, 100, 100,      //display contrast, brightness, saturation
-                                        1000                //ADC delay time
-                                        ,0,  //display output mode:RGB888
-                                        0,   //disable display channel1
-                                        0,
-                                        800, 480, 20, 10, 210, 22, 46, 23,  //diaplay
-                                        4    //Display prescaler
-                                        };
+                                                        1280, 720, 10, 5, 20, 5, 30, 62, 128, 3, 0, 0,  //diaplay
+                                                        0,  //ResolutionType
+                                                        1,  //crc
+                                                        1, 5000, 0, 100, 50, 6000,  // BackLight
+                                                        0, 4000, 300, 3000, 10,     //Buzzer
+                                                        0, 0, 0, 0,         //TouchScreen
+                                                        0,                  //System option
+                                                        100, 100, 100,      //display contrast, brightness, saturation
+                                                        1000                //ADC delay time
+                                                        ,1,  //display output mode:RGB888
+                                                        0,   //disable display channel1
+                                                        0,
+                                                        800, 480, 20, 10, 210, 22, 46, 23,  //diaplay
+                                                        3    //Display prescaler
+                                                        };
 
     DISPLAY_BinConfPar cfg;
     DISPLAY_BinConfPar ch1cfg;

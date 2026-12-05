@@ -4,6 +4,7 @@
 #include "i2c_aw2083.h"
 #include "AHMITouch.h"
 #include "gc90xx_hal.h"
+#include <rtthread.h>
 
 #ifdef TOUCH_IC_GT9XX
 int32_t input_x = 0;
@@ -58,6 +59,8 @@ int32_t input_w = 0;//ï¿½ï¿½ï¿½ï¿½size
 //0x00,0x00,0x00,0x00,0xF3,0x00
 //};
 
+
+
 const uint8_t CTP_CFG_GT9157[] ={ 
 	0x45,0x20,0x03,0xe0,0x01,0x05,0x0e,0x00,0x01,0x0a,
 	0x28,0x0f,0x2a,0x16,0x03,0x05,0x00,0x00,0x00,0x00,
@@ -81,9 +84,32 @@ const uint8_t CTP_CFG_GT9157[] ={
 };
 
 
+// const uint8_t CTP_CFG_GT911[] =  {
+// 	//Ô­ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+// 0x83,0x20,0x03,0xE0,0x01,0x0A,0x3E,0x20,0x22,0xC8,
+// 0x28,0x08,0x5F,0x41,0x03,0x05,0x00,0x00,0x00,0x00,
+// 0x00,0x02,0x06,0x18,0x1A,0x1E,0x14,0x8C,0x2E,0x0E,
+// 0xCD,0xCF,0xB5,0x06,0x00,0x00,0x00,0x00,0x02,0x11,
+// 0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+// 0x00,0xB4,0xEF,0x9E,0xD5,0xF4,0x07,0x00,0x00,0x04,
+// 0x97,0xB9,0x00,0x8A,0xC4,0x00,0x80,0xCF,0x00,0x77,
+// 0xDB,0x00,0x71,0xE8,0x00,0x71,0x00,0x00,0x00,0x00,
+// 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+// 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+// 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+// 0x00,0x00,0x02,0x04,0x06,0x08,0x0A,0x0C,0x0E,0x10,
+// 0x12,0x14,0x16,0x18,0x1A,0x1C,0x00,0x00,0x00,0x00,
+// 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+// 0x00,0x00,0x00,0x02,0x04,0x06,0x08,0x0A,0x0C,0x0F,
+// 0x10,0x12,0x13,0x14,0x16,0x18,0x1C,0x1D,0x1E,0x1F,
+// 0x20,0x21,0x22,0x24,0x26,0x28,0x29,0x2A,0x00,0x00,
+// 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+// 0x00,0x00,0x00,0x00,0x74,0x01
+// };
+
 const uint8_t CTP_CFG_GT911[] =  {
 	//Ô­ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
-0x83,0x20,0x03,0xE0,0x01,0x0A,0x3E,0x20,0x22,0xC8,
+0x85,0x00,0x05,0xD0,0x02,0x0A,0x3E,0x20,0x22,0xC8,
 0x28,0x08,0x5F,0x41,0x03,0x05,0x00,0x00,0x00,0x00,
 0x00,0x02,0x06,0x18,0x1A,0x1E,0x14,0x8C,0x2E,0x0E,
 0xCD,0xCF,0xB5,0x06,0x00,0x00,0x00,0x00,0x02,0x11,
@@ -211,6 +237,8 @@ uint8_t config[GTP_CONFIG_MAX_LENGTH + GTP_ADDR_LENGTH]
 
 TOUCH_IC touchIC;								
 uint8_t GTP_bCommunicateOK = 0;
+static uint16_t g_gt9xx_output_width = 0;
+static uint16_t g_gt9xx_output_height = 0;
 				
 static int8_t GTP_I2C_Test(void);
 				
@@ -245,7 +273,7 @@ __attribute__((optimize(0))) static int I2C_Transfer( struct i2c_msg *msgs,int n
     }
 
 	if(ret)
-		return ret;
+		return -1;
 
 	return im;   													//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÉµÄ´ï¿½ï¿½ï¿½á¹¹ï¿½ï¿½ï¿½ï¿½
 }
@@ -1067,9 +1095,65 @@ Output:
     Executive outcomes.
         0: succeed, otherwise: failed
 *******************************************************/
+static int32_t GTP_ReadConfigSnapshot(const char* stage, uint8_t* snapshot, uint8_t dump_all)
+{
+    snapshot[0] = GTP_REG_CONFIG_DATA >> 8;
+    snapshot[1] = GTP_REG_CONFIG_DATA & 0xff;
+    int32_t ret = GTP_I2C_Read(GTP_ADDRESS, snapshot, GTP_CONFIG_MIN_LENGTH + GTP_ADDR_LENGTH);
+    if(ret != 2)
+    {
+        printf("[GTCFG] %s read failed ret=%d\r\n", stage, (int)ret);
+        return ret;
+    }
+
+    uint8_t sum = 0;
+    for(unsigned i = GTP_ADDR_LENGTH; i < GTP_CONFIG_MIN_LENGTH + GTP_ADDR_LENGTH - 1; ++i)
+        sum += snapshot[i];
+    printf("[GTCFG] %s raw=%02X %02X %02X %02X %02X checksum=%02X fresh=%02X sum=%02X (00=valid)\r\n",
+           stage, (unsigned)snapshot[2], (unsigned)snapshot[3], (unsigned)snapshot[4],
+           (unsigned)snapshot[5], (unsigned)snapshot[6],
+           (unsigned)snapshot[GTP_CONFIG_MIN_LENGTH],
+           (unsigned)snapshot[GTP_CONFIG_MIN_LENGTH + 1], (unsigned)sum);
+    if(dump_all)
+    {
+        for(unsigned offset = 0; offset < GTP_CONFIG_MIN_LENGTH; offset += 16)
+        {
+            printf("[GTCFG] %s %04X:", stage, (unsigned)(GTP_REG_CONFIG_DATA + offset));
+            for(unsigned j = offset; j < offset + 16 && j < GTP_CONFIG_MIN_LENGTH; ++j)
+                printf(" %02X", (unsigned)snapshot[GTP_ADDR_LENGTH + j]);
+            printf("\r\n");
+        }
+    }
+    return ret;
+}
+
+static unsigned GTP_CompareConfig(const char* stage, const uint8_t* expected, const uint8_t* actual)
+{
+    unsigned differences = 0;
+    /* Config_Fresh can be consumed by the chip; compare data and checksum only. */
+    for(unsigned i = GTP_ADDR_LENGTH; i < GTP_CONFIG_MIN_LENGTH + GTP_ADDR_LENGTH - 1; ++i)
+    {
+        if(expected[i] != actual[i])
+        {
+            if(differences < 8)
+                printf("[GTCFG] %s reg=%04X expected=%02X actual=%02X\r\n", stage,
+                       (unsigned)(GTP_REG_CONFIG_DATA + i - GTP_ADDR_LENGTH),
+                       (unsigned)expected[i], (unsigned)actual[i]);
+            ++differences;
+        }
+    }
+    printf("[GTCFG] %s differences=%u\r\n", stage, differences);
+    return differences;
+}
+
 __attribute__((optimize(0))) int32_t GTP_Init_Panel(void)
 {
     int32_t ret = -1;
+    int32_t cfg_write_ret = -1;
+    uint8_t before_cfg[GTP_CONFIG_MIN_LENGTH + GTP_ADDR_LENGTH] = {0};
+    uint8_t after_cfg[GTP_CONFIG_MIN_LENGTH + GTP_ADDR_LENGTH] = {0};
+    uint8_t next_cfg[GTP_CONFIG_MIN_LENGTH + GTP_ADDR_LENGTH] = {0};
+    uint8_t have_before_cfg = 0;
 
     int32_t i = 0;
     uint8_t check_sum = 0;
@@ -1080,6 +1164,10 @@ __attribute__((optimize(0))) int32_t GTP_Init_Panel(void)
 
     uint8_t cfg_num =184;//0x80FE-0x8047+1 ;		//ï¿½ï¿½Òªï¿½ï¿½ï¿½ÃµÄ¼Ä´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     bool bNeedWriteConf = TRUE;
+
+    GTP_bCommunicateOK = 0;
+    g_gt9xx_output_width = 0;
+    g_gt9xx_output_height = 0;
 
 
     GTP_Touch_Init();
@@ -1156,18 +1244,121 @@ __attribute__((optimize(0))) int32_t GTP_Init_Panel(void)
     config[ cfg_num+GTP_ADDR_LENGTH] = (~check_sum) + 1; 	//checksum
     config[ cfg_num+GTP_ADDR_LENGTH+1] =  1; 						//refresh ï¿½ï¿½ï¿½Ã¸ï¿½ï¿½Â±ï¿½Ö¾
 
+    if(touchIC == GT911)
+    {
+        uint8_t old_ver = 0;
+        uint16_t old_width = 0;
+        uint16_t old_height = 0;
+        ret = GTP_ReadConfigSnapshot("before", before_cfg, 1);
+        if(ret == 2)
+        {
+            have_before_cfg = 1;
+            old_ver = before_cfg[2];
+            old_width = before_cfg[3] | (before_cfg[4] << 8);
+            old_height = before_cfg[5] | (before_cfg[6] << 8);
+            printf("[GTCFG] before ver=0x%02X resolution=%ux%u\r\n",
+                   (unsigned)old_ver, (unsigned)old_width, (unsigned)old_height);
+        }
+        else
+        {
+            printf("[GTCFG] before read failed ret=%d\r\n", (int)ret);
+        }
+        printf("[GTCFG] send ver=0x%02X resolution=%ux%u bytes=%u checksum=0x%02X fresh=%u\r\n",
+               (unsigned)config[2],
+               (unsigned)(config[3] | (config[4] << 8)),
+               (unsigned)(config[5] | (config[6] << 8)),
+               (unsigned)(cfg_num + GTP_ADDR_LENGTH + 2),
+               (unsigned)config[cfg_num + GTP_ADDR_LENGTH],
+               (unsigned)config[cfg_num + GTP_ADDR_LENGTH + 1]);
+    }
+
     if(bNeedWriteConf)
     {
-        Delay(50 * I2C_DELAY_1_MS);
+        rt_thread_mdelay(50);
         for (retry = 0; retry < 5; retry++)
         {
             ret = GTP_I2C_Write(GTP_ADDRESS, config , cfg_num + GTP_ADDR_LENGTH+2);
-            if (ret > 0)
+            cfg_write_ret = ret;
+            if(touchIC == GT911)
+            {
+                printf("[GTCFG] write try=%u ret=%d (1=all ACK)\r\n",
+                       (unsigned)(retry + 1), (int)ret);
+            }
+            if (ret == 1)
             {
                 break;
             }
         }
         //Delay(0xfffff);	
+    }
+    /* 配置下发后，读回 GT911 当前分辨率 */
+    if(touchIC == GT911)
+    {
+        uint8_t cfg_ver = 0;
+        uint16_t x_max = 0;
+        uint16_t y_max = 0;
+
+        const unsigned waits_ms[3] = {50, 100, 200};
+        const char* stages[3] = {"after[0]", "after[1]", "after[2]"};
+        uint8_t have_after_cfg = 0;
+        uint8_t stable = 1;
+        for(unsigned sample = 0; sample < 3; ++sample)
+        {
+            rt_thread_mdelay(waits_ms[sample]);
+            ret = GTP_ReadConfigSnapshot(stages[sample], next_cfg, sample == 2);
+            if(ret != 2)
+            {
+                stable = 0;
+                continue;
+            }
+            if(have_after_cfg && GTP_CompareConfig("sample-delta", after_cfg, next_cfg) != 0)
+                stable = 0;
+            memcpy(after_cfg, next_cfg, sizeof(after_cfg));
+            have_after_cfg = 1;
+        }
+
+        if(!have_after_cfg)
+        {
+            printf("[GT911] config readback failed\r\n");
+
+            GTP_bCommunicateOK = 0;
+            return -1;
+        }
+
+        cfg_ver = after_cfg[2];
+        x_max = after_cfg[3] | (after_cfg[4] << 8);
+        y_max = after_cfg[5] | (after_cfg[6] << 8);
+
+        printf("[GT911] config=0x%02X, resolution=%ux%u\r\n",
+            (unsigned int)cfg_ver,
+            (unsigned int)x_max,
+            (unsigned int)y_max);
+
+        if((x_max == 0U) || (y_max == 0U))
+        {
+            printf("[GTCFG] invalid output resolution; touch disabled\r\n");
+            GTP_bCommunicateOK = 0;
+            return -1;
+        }
+        unsigned target_differences = GTP_CompareConfig("target", config, after_cfg);
+        if(have_before_cfg)
+            GTP_CompareConfig("changed", before_cfg, after_cfg);
+        uint8_t sum = 0;
+        for(unsigned j = GTP_ADDR_LENGTH; j < GTP_CONFIG_MIN_LENGTH + GTP_ADDR_LENGTH - 1; ++j)
+            sum += after_cfg[j];
+        uint8_t verified = (cfg_write_ret == 1 && stable && sum == 0 && target_differences == 0);
+        if(verified)
+        {
+            g_gt9xx_output_width = x_max;
+            g_gt9xx_output_height = y_max;
+        }
+
+        printf("[GTCFG] write=%s resolution=%s; touch enabled\r\n",
+               cfg_write_ret == 1 ? "ACKED" : "FAILED",
+               (x_max == (uint16_t)(config[3] | (config[4] << 8)) &&
+                y_max == (uint16_t)(config[5] | (config[6] << 8))) ? "MATCH" : "MISMATCH");
+        printf("[GTCFG] stable=%u verified=%u mapping=%s\r\n", (unsigned)stable,
+               (unsigned)verified, verified ? "SCALED" : "BASELINE");
     }
 	
 #if 0	//ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý£ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½
@@ -1203,6 +1394,18 @@ __attribute__((optimize(0))) int32_t GTP_Init_Panel(void)
 }
 
 
+uint8_t GTP_GetOutputResolution(uint16_t* pWidth, uint16_t* pHeight)
+{
+    if((pWidth == NULL) || (pHeight == NULL) ||
+       (g_gt9xx_output_width == 0U) || (g_gt9xx_output_height == 0U))
+    {
+        return 0;
+    }
+    *pWidth = g_gt9xx_output_width;
+    *pHeight = g_gt9xx_output_height;
+    return 1;
+}
+
 int32_t GTP_Read_ConfigVersionAndResolution(uint8_t* pConfigVer, uint16_t* pXMax, uint16_t* pYMax)
 {
     uint8_t retry = 0;
@@ -1224,7 +1427,7 @@ int32_t GTP_Read_ConfigVersionAndResolution(uint8_t* pConfigVer, uint16_t* pXMax
             }
             if(pYMax)
             {
-                *pXMax = (uint16_t)(test[5] | (test[6] << 8));
+                *pYMax = (uint16_t)(test[5] | (test[6] << 8));
             }
             return ret;
         }
@@ -1254,6 +1457,10 @@ __attribute__((optimize(0))) int32_t GTP_Read_Version(void)
     {
         return ret;
     }
+
+    printf("[GTCFG] product=%02X %02X %02X %02X firmware=0x%04X\r\n",
+           (unsigned)buf[2], (unsigned)buf[3], (unsigned)buf[4], (unsigned)buf[5],
+           (unsigned)(buf[6] | (buf[7] << 8)));
 
     if (buf[5] == 0x00)
     {				

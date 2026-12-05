@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "nuclei",
+      "displayName": "GC9005 CPU1/AHMI - Nuclei GCC (matches Studio)",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/../AHMI_SW_cmake_build/nuclei",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/riscv-gcc.cmake",
+        "CMAKE_MAKE_PROGRAM": "D:/mingw64/bin/mingw32-make.exe",
+        "CMAKE_BUILD_TYPE": "",
+        "GC9005_TOOLCHAIN_BIN": "D:/RT-ThreadStudio-2/repo/Extract/ToolChain_Support_Packages/NUCLEI/RISC-V-GCC-NUCLEI/2022.05/bin"
+      }
+    },
+    {
+      "name": "xpack",
+      "displayName": "GC9005 CPU1/AHMI - xPack GCC 15.2.0",
+      "inherits": "nuclei",
+      "binaryDir": "${sourceDir}/../AHMI_SW_cmake_build/xpack",
+      "cacheVariables": {
+        "GC9005_TOOLCHAIN_BIN": "D:/riscv-none-elf-gcc/bin",
+        "GC9005_TOOLCHAIN_PREFIX": "riscv-none-elf-",
+        "GC9005_ARCH": "rv32imafc_zicsr_zifencei"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "nuclei", "configurePreset": "nuclei", "jobs": 8 },
+    { "name": "xpack", "configurePreset": "xpack", "jobs": 8 }
+  ]
+}

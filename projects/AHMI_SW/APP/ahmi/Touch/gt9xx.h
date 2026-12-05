@@ -143,8 +143,8 @@ typedef enum
 
 
 // STEP_3(optional): Specify your special config info if needed
-#define GTP_MAX_HEIGHT   480
-#define GTP_MAX_WIDTH    800
+#define GTP_MAX_HEIGHT   720
+#define GTP_MAX_WIDTH    1280
 #define GTP_INT_TRIGGER  0
 #define GTP_MAX_TOUCH         1
 
@@ -229,6 +229,8 @@ int32_t  GetYCoordinate(void);
 uint32_t GTP_GetTouchState(void);
 void GTP_ReadPosition(Position* CurPosition);
 int32_t GTP_Read_ConfigVersionAndResolution(uint8_t* pConfigVer, uint16_t* pXMax, uint16_t* pYMax);
+/* Only returns a range after stable, complete configuration verification. */
+uint8_t GTP_GetOutputResolution(uint16_t* pWidth, uint16_t* pHeight);
 
 extern void GM7150Init(void);
 extern int32_t General_I2C_Write(uint8_t client_addr,uint8_t *buf,int32_t len);

@@ -14,6 +14,7 @@
 #include "capacitiveTouch_Interface.h"
 #include "AHMITouch.h"
 
+#include <rtthread.h>
 struct capacitive_touch_interface capacitive_touch;
 capacitive_touch_interface_t pCapacitiveTouch = &capacitive_touch;
 
@@ -176,44 +177,55 @@ void Capacitivetouch_vInit(void)
 extern TouchFSM g_TM_stTouchFsm;
 void Capacitivetouch_vMain(void)
 {
-	uint32_t x,y,state=TOUCH_STATE_RELEASE;
-	uint32_t ret;
-	
-	if (pCapacitiveTouch->get_touch_info)
-	{
-		ret = pCapacitiveTouch->get_touch_info(&x, &y, &state);
-		if (ret)
-		{
-    		if (pCapacitiveTouch->additional_touch_info_process)
-    		{
-    			pCapacitiveTouch->additional_touch_info_process(&x, &y);
-    		}
-
-		g_TM_stTouchFsm.mPosi.pos_x = x;
-		g_TM_stTouchFsm.mPosi.pos_y = y;
-
-		if (state == TOUCH_STATE_PRESS)
-		{
-			g_TM_stTouchFsm.mPosi.event = TOUCHED;
-
-    			if (pCapacitiveTouch->press_callback)
-    			{
-    				pCapacitiveTouch->press_callback();
-    			}
-    		}
-    		else if (state == TOUCH_STATE_RELEASE)
-    		{
-    			g_TM_stTouchFsm.mPosi.event = NOTOUCH;
-
-    			if(pCapacitiveTouch->release_callback)
-    			{
-    				pCapacitiveTouch->release_callback();
-    			}
-    		}
-		}
-	}
+    uint32_t x = 0, y = 0, state = TOUCH_STATE_RELEASE;
+    uint32_t ret;
+    static uint32_t last_x = 0xFFFF, last_y = 0xFFFF; // 记录上次坐标，防刷屏
+    static uint32_t last_state = TOUCH_STATE_RELEASE;
+    // 检查驱动是否初始化
+    if (!pCapacitiveTouch || !pCapacitiveTouch->get_touch_info)
+    {
+        return;
+    }
+    ret = pCapacitiveTouch->get_touch_info(&x, &y, &state);
+    if (ret)
+    {
+        if (pCapacitiveTouch->additional_touch_info_process)
+        {
+            pCapacitiveTouch->additional_touch_info_process(&x, &y);
+        }
+        g_TM_stTouchFsm.mPosi.pos_x = x;
+        g_TM_stTouchFsm.mPosi.pos_y = y;
+        if (state == TOUCH_STATE_PRESS)
+        {
+            g_TM_stTouchFsm.mPosi.event = TOUCHED;
+            // 刚按下，或者移动超过阈值时打印
+            if (last_state != TOUCH_STATE_PRESS || last_x != x || last_y != y)
+            {
+                //rt_kprintf("[TP Raw] Press -> X: %d, Y: %d\n", (int)x, (int)y);
+                last_x = x;
+                last_y = y;
+            }
+            last_state = TOUCH_STATE_PRESS; // ✅ 必须更新为按下状态
+            if (pCapacitiveTouch->press_callback)
+            {
+                pCapacitiveTouch->press_callback();
+            }
+        }
+        else if (state == TOUCH_STATE_RELEASE)
+        {
+            g_TM_stTouchFsm.mPosi.event = NOTOUCH;
+            // 仅在从按下切换到松开时打印一次
+            if (last_state == TOUCH_STATE_PRESS)
+            {
+                //rt_kprintf("[TP Raw] Release\n");
+                last_x = 0xFFFF;
+                last_y = 0xFFFF;
+            }
+            last_state = TOUCH_STATE_RELEASE; // ✅ 必须更新为松开状态
+            if (pCapacitiveTouch->release_callback)
+            {
+                pCapacitiveTouch->release_callback();
+            }
+        }
+    }
 }
-
-
-
-

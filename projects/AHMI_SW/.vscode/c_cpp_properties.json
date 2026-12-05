@@ -1,0 +1,13 @@
+﻿{
+    "configurations":  [
+                           {
+                               "name":  "AHMI_SW compile commands",
+                               "compilerPath":  "D:/RT-ThreadStudio-2/repo/Extract/ToolChain_Support_Packages/NUCLEI/RISC-V-GCC-NUCLEI/2022.05/bin/riscv-nuclei-elf-gcc.exe",
+                               "intelliSenseMode":  "windows-gcc-x64",
+                               "cStandard":  "gnu11",
+                               "cppStandard":  "gnu++11",
+                               "compileCommands":  "${workspaceFolder}/compile_commands.json"
+                           }
+                       ],
+    "version":  4
+}

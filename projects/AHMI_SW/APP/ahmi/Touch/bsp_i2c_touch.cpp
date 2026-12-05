@@ -378,6 +378,9 @@ uint32_t Touch_I2C_ReadBytes(uint8_t deviceAddr,uint8_t* pBuffer, uint16_t NumBy
 uint32_t Touch_I2C_WriteBytes(uint8_t deviceAddr,uint8_t* pBuffer,  uint8_t NumByteToWrite)
 {
     uint16_t m;	
+    uint16_t byte_index = 0;
+    const uint8_t trace_config = (NumByteToWrite > 2U &&
+                                 pBuffer[0] == 0x80U && pBuffer[1] == 0x47U);
 
 
     Touch_I2C_Stop();
@@ -399,6 +402,10 @@ uint32_t Touch_I2C_WriteBytes(uint8_t deviceAddr,uint8_t* pBuffer,  uint8_t NumB
     if (m  == 10)
     {
         Touch_I2C_Stop();
+        if(trace_config)
+        {
+            printf("[GTCFG] NACK phase=device-address addr=0x%02X\r\n", (unsigned)deviceAddr);
+        }
         return 1;
     }	
 
@@ -413,12 +420,27 @@ uint32_t Touch_I2C_WriteBytes(uint8_t deviceAddr,uint8_t* pBuffer,  uint8_t NumB
         if (Touch_I2C_WaitAck() != 0)
         {
             Touch_I2C_Stop();
+            if(trace_config)
+            {
+                if(byte_index < 2U)
+                {
+                    printf("[GTCFG] NACK phase=register-address byte=%u value=0x%02X\r\n",
+                           (unsigned)byte_index, (unsigned)*pBuffer);
+                }
+                else
+                {
+                    printf("[GTCFG] NACK phase=data index=%u reg=0x%04X value=0x%02X\r\n",
+                           (unsigned)(byte_index - 2U),
+                           (unsigned)(0x8047U + byte_index - 2U), (unsigned)*pBuffer);
+                }
+            }
             return 1;	
         }
         
         Touch_I2C_Delay();
 
         pBuffer++;	/* increment the pointer. */		
+        byte_index++;
     }
 	
 	/* stop I2C */

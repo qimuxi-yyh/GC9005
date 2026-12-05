@@ -4,4 +4,4 @@ clean2:
 	-@echo ' '
 
 
-*.elf: $(wildcard ..C:/sourcetree_clone/gc9005-lib/GC9005LIB/linkscripts/gcc_gc9005_flashxip_boot.ld)
+*.elf: $(wildcard ..D:/Acompany/G9005/gc9005_can_box/GC9005LIB/linkscripts/CONFIG/gcc_gc9005_flashxip_boot.ld)
